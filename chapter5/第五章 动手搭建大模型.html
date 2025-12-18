@@ -1,0 +1,2295 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第五章 動手搭建大模型 - Happy-LLM</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="../highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="../tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Happy-LLM</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/datawhalechina/happy-llm" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="第五章-動手搭建大模型"><a class="header" href="#第五章-動手搭建大模型">第五章 動手搭建大模型</a></h1>
+<h2 id="51-動手實現一個-llama2-大模型"><a class="header" href="#51-動手實現一個-llama2-大模型">5.1 動手實現一個 LLaMA2 大模型</a></h2>
+<p>Meta（原Facebook）於2023年2月發佈第一款基於Transformer結構的大型語言模型LLaMA，並於同年7月發佈同系列模型LLaMA2。我們在第四章已經學習和了解了LLM，以及如何訓練LLM等內容。本小節我們就來學習如何動手實現一個LLaMA2模型。</p>
+<p>LLaMA2 模型結構如下圖5.1所示：</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/5-images/LLama2.png" alt="alt text" width="100%">
+    <p>圖 5.1 LLaMA2結構</p>
+</div>
+<h3 id="511-定義超參數"><a class="header" href="#511-定義超參數">5.1.1 定義超參數</a></h3>
+<p>首先我們需要定義一些超參數，這些超參數包括模型的大小、層數、頭數、詞嵌入維度、隱藏層維度等等。這些超參數可以根據實際情況進行調整。</p>
+<p>這裡我們自定義一個<code>ModelConfig</code>類，來存儲和記錄我們的超參數，這裡我們繼承了<code>PretrainedConfig</code>類，這是<code>transformers</code>庫中的參數類，我們可以通過繼承這個類來方便的使用<code>transformers</code>庫中的一些功能，也方便在後續導出Hugging Face模型。</p>
+<pre><code class="language-python">from transformers import PretrainedConfig
+
+class ModelConfig(PretrainedConfig):
+    model_type = "Tiny-K"
+    def __init__(
+            self,
+            dim: int = 768, # 模型維度
+            n_layers: int = 12, # Transformer的層數
+            n_heads: int = 16, # 注意力機制的頭數
+            n_kv_heads: int = 8, # 鍵值頭的數量
+            vocab_size: int = 6144, # 詞彙表大小
+            hidden_dim: int = None, # 隱藏層維度
+            multiple_of: int = 64, 
+            norm_eps: float = 1e-5, # 歸一化層的eps
+            max_seq_len: int = 512, # 最大序列長度
+            dropout: float = 0.0, # dropout概率
+            flash_attn: bool = True, # 是否使用Flash Attention
+            **kwargs,
+    ):
+        self.dim = dim
+        self.n_layers = n_layers
+        self.n_heads = n_heads
+        self.n_kv_heads = n_kv_heads
+        self.vocab_size = vocab_size
+        self.hidden_dim = hidden_dim
+        self.multiple_of = multiple_of
+        self.norm_eps = norm_eps
+        self.max_seq_len = max_seq_len
+        self.dropout = dropout
+        self.flash_attn = flash_attn
+        super().__init__(**kwargs)
+</code></pre>
+<blockquote>
+<p>在以下代碼中出現 <code>args</code> 時，即默認為以上 <code>ModelConfig</code> 參數配置。</p>
+</blockquote>
+<p>我們來看一下其中的一些超參數的含義，比如<code>dim</code>是模型維度，<code>n_layers</code>是Transformer的層數，<code>n_heads</code>是注意力機制的頭數，<code>vocab_size</code>是詞彙表大小，<code>max_seq_len</code>是輸入的最大序列長度等等。上面的代碼中也對每一個參數做了詳細的註釋，在後面的代碼中我們會根據這些超參數來構建我們的模型。</p>
+<h3 id="512-構建-rmsnorm"><a class="header" href="#512-構建-rmsnorm">5.1.2 構建 RMSNorm</a></h3>
+<p><code>RMSNorm</code>可以用如下的數學公式表示：</p>
+<p>$$
+\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{n}\sum_{i=1}^{n}x_i^2 + \epsilon}} \cdot \gamma
+$$</p>
+<p>其中：</p>
+<ul>
+<li>$x_i$ 是輸入向量的第 $i$ 個元素</li>
+<li>$\gamma$ 是可學習的縮放參數（對應代碼中的 <code>self.weight</code>）</li>
+<li>$n$ 是輸入向量的維度數量</li>
+<li>$\epsilon$ 是一個小常數，用於數值穩定性（以避免除以零的情況）</li>
+</ul>
+<p>這種歸一化有助於通過確保權重的規模不會變得過大或過小來穩定學習過程，這在具有許多層的深度學習模型中特別有用。</p>
+<p>我們可以通過如下代碼實現<code>RMSNorm</code>：</p>
+<pre><code class="language-python">class RMSNorm(nn.Module):
+    def __init__(self, dim: int, eps: float):
+        super().__init__()
+        # eps是為了防止除以0的情況
+        self.eps = eps
+        # weight是一個可學習的參數，全部初始化為1
+        self.weight = nn.Parameter(torch.ones(dim))
+
+    def _norm(self, x):
+        # 計算RMSNorm的核心部分
+        # x.pow(2).mean(-1, keepdim=True)計算了輸入x的平方的均值
+        # torch.rsqrt是平方根的倒數，這樣就得到了RMSNorm的分母部分，再加上eps防止分母為0
+        # 最後乘以x，得到RMSNorm的結果
+        return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + self.eps)
+
+    def forward(self, x):
+        # forward函數是模型的前向傳播
+        # 首先將輸入x轉為float類型，然後進行RMSNorm，最後再轉回原來的數據類型
+        # 最後乘以weight，這是RMSNorm的一個可學習的縮放因子
+        output = self._norm(x.float()).type_as(x)
+        return output * self.weight
+</code></pre>
+<p>並且，我們可以用下面的代碼來對<code>RMSNorm</code>模塊進行測試，可以看到代碼最終輸出的形狀為<code>torch.Size([1, 50, 288])</code>，與我們輸入的形狀一致，說明模塊的實現是正確的，歸一化並不會改變輸入的形狀。</p>
+<pre><code class="language-python">norm = RMSNorm(args.dim, args.norm_eps)
+x = torch.randn(1, 50, args.dim)
+output = norm(x)
+print(output.shape)
+
+out:
+torch.Size([1, 50, 768])
+</code></pre>
+<h3 id="513-構建-llama2-attention"><a class="header" href="#513-構建-llama2-attention">5.1.3 構建 LLaMA2 Attention</a></h3>
+<p>在 LLaMA2 模型中，雖然只有 LLaMA2-70B模型使用了分組查詢注意力機制（Grouped-Query Attention，GQA），但我們依然選擇使用 GQA 來構建我們的 LLaMA Attention 模塊，它可以提高模型的效率，並節省一些顯存佔用。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/5-images/llama2-attention.png" alt="alt text" width="50%">
+    <p>圖 5.2 LLaMA2 Attention 結構</p>
+</div>
+<h4 id="5131-repeat_kv"><a class="header" href="#5131-repeat_kv">5.1.3.1 repeat_kv</a></h4>
+<p>在 LLaMA2 模型中，我們需要將鍵和值的維度擴展到和查詢的維度一樣，這樣才能進行注意力計算。我們可以通過如下代碼實現<code>repeat_kv</code>：</p>
+<pre><code class="language-python">def repeat_kv(x: torch.Tensor, n_rep: int) -&gt; torch.Tensor:
+    # 獲取輸入張量的形狀：批量大小、序列長度、鍵/值對頭的數量、每個頭的維度大小
+    bs, slen, n_kv_heads, head_dim = x.shape
+    
+    # 如果重複次數為1，則不需要重複，直接返回原始張量
+    if n_rep == 1:
+        return x
+    
+    # 對張量進行擴展和重塑操作以重複鍵值對
+    return (
+        x[:, :, :, None, :]  # 在第四個維度（頭的維度前）添加一個新的維度
+        .expand(bs, slen, n_kv_heads, n_rep, head_dim)  # 將新添加的維度擴展到n_rep大小，實現重複的效果
+        .reshape(bs, slen, n_kv_heads * n_rep, head_dim)  # 重新塑形，合併鍵/值對頭的數量和重複次數的維度
+    )
+</code></pre>
+<p>在上述代碼中：</p>
+<ul>
+<li>
+<p>首先，獲取輸入張量的形狀：首先，代碼通過 x.shape 獲取輸入張量的形狀，包括批量大小（bs）、序列長度（slen）、鍵/值對頭的數量（n_kv_heads）以及每個頭的維度大小（head_dim）。</p>
+</li>
+<li>
+<p>然後，檢查重複次數：接著，代碼檢查重複次數 n_rep 是否為1。如果是1，則說明不需要對鍵和值進行重複，直接返回原始張量 x。</p>
+</li>
+<li>
+<p>最後，擴展和重塑張量：</p>
+<ul>
+<li>在第三個維度（即鍵/值對頭的維度）之後添加一個新的維度，形成 <code>x[:, :, :, None, :]</code>。</li>
+<li>使用 <code>expand</code> 方法將新添加的維度擴展到 <code>n_rep</code> 大小，實現鍵/值對的重複效果。</li>
+<li>最後，通過 reshape 方法重新塑形，將擴展後的維度合併回鍵/值對頭的數量中，即 <code>x.reshape(bs, slen, n_kv_heads * n_rep, head_dim)</code>，這樣最終的張量形狀就達到了與查詢維度一致的效果。</li>
+</ul>
+</li>
+</ul>
+<h4 id="5132-旋轉嵌入"><a class="header" href="#5132-旋轉嵌入">5.1.3.2 旋轉嵌入</a></h4>
+<p>接著我們來實現旋轉嵌入，旋轉嵌入是 LLaMA2 模型中的一個重要組件，它可以為注意力機制提供更強的上下文信息，從而提高模型的性能。</p>
+<p>首先，我們要構造獲得旋轉嵌入的實部和虛部的函數：</p>
+<pre><code class="language-python"># 注意：此處的dim應為 dim//n_head，因為我們是對每個head進行旋轉嵌入
+def precompute_freqs_cis(dim: int, end: int, theta: float = 10000.0):
+    # torch.arange(0, dim, 2)[: (dim // 2)].float()生成了一個從0開始，步長為2的序列，長度為dim的一半
+    # 然後每個元素除以dim，再取theta的倒數，得到頻率
+    freqs = 1.0 / (theta ** (torch.arange(0, dim, 2)[: (dim // 2)].float() / dim))
+    # 生成一個從0到end的序列，長度為end
+    t = torch.arange(end, device=freqs.device)
+    # 計算外積，得到一個二維矩陣，每一行是t的元素乘以freqs的元素
+    freqs = torch.outer(t, freqs).float()
+    # 計算頻率的餘弦值，得到實部
+    freqs_cos = torch.cos(freqs)
+    # 計算頻率的正弦值，得到虛部
+    freqs_sin = torch.sin(freqs)
+    return freqs_cos, freqs_sin
+</code></pre>
+<ul>
+<li>計算頻率序列：
+<ul>
+<li><code>torch.arange(0, dim, 2)[: (dim // 2)].float()</code> 生成了一個從0開始，步長為2的序列，其長度為<code>dim</code>的一半。</li>
+<li>每個元素除以<code>dim</code>後取<code>theta</code>的倒數，得到一個頻率序列 <code>freqs</code>。這一步是為了生成適合旋轉嵌入的頻率。</li>
+</ul>
+</li>
+<li>生成時間序列：
+<ul>
+<li><code>t = torch.arange(end, device=freqs.device)</code> 生成一個從<code>0</code>到<code>end</code>的序列，長度為<code>end</code>。<code>end</code>通常是序列的最大長度。</li>
+</ul>
+</li>
+<li>計算頻率的外積
+<ul>
+<li><code>freqs = torch.outer(t, freqs).float()</code> 計算時間序列 <code>t</code> 和頻率序列 <code>freqs</code> 的外積，得到一個二維矩陣 <code>freqs</code>。每一行是時間序列 <code>t</code> 的元素乘以頻率序列 <code>freqs</code> 的元素。</li>
+</ul>
+</li>
+<li>計算實部和虛部
+<ul>
+<li><code>freqs_cos = torch.cos(freqs)</code> 計算頻率矩陣 <code>freqs</code> 的餘弦值，得到旋轉嵌入的實部。</li>
+<li><code>freqs_sin = torch.sin(freqs)</code> 計算頻率矩陣 <code>freqs</code> 的正弦值，得到旋轉嵌入的虛部。</li>
+</ul>
+</li>
+</ul>
+<p>最終，該函數返回兩個矩陣 <code>freqs_cos</code> 和 <code>freqs_sin</code>，分別表示旋轉嵌入的實部和虛部，用於後續的計算。</p>
+<p>接著，我們來構造調整張量形狀的<code>reshape_for_broadcast</code>函數，這個函數的主要目的是調整 <code>freqs_cis</code> 的形狀，使其在進行廣播操作時與 <code>x</code> 的維度對齊，從而能夠進行正確的張量運算。</p>
+<pre><code class="language-python">def reshape_for_broadcast(freqs_cis: torch.Tensor, x: torch.Tensor):
+    # 獲取x的維度數
+    ndim = x.ndim
+    
+    # 斷言，確保1在x的維度範圍內
+    assert 0 &lt;= 1 &lt; ndim
+    
+    # 斷言，確保freqs_cis的形狀與x的第二維和最後一維相同
+    assert freqs_cis.shape == (x.shape[1], x.shape[-1])
+    
+    # 構造一個新的形狀，除了第二維和最後一維，其他維度都為1，這樣做是為了能夠將freqs_cis與x進行廣播操作
+    shape = [d if i == 1 or i == ndim - 1 else 1 for i, d in enumerate(x.shape)]
+    
+    # 將freqs_cis調整為新的形狀，並返回
+    return freqs_cis.view(shape)
+</code></pre>
+<p>最後，我們可以通過如下代碼實現旋轉嵌入：</p>
+<pre><code class="language-python">def apply_rotary_emb(
+    xq: torch.Tensor,
+    xk: torch.Tensor,
+    freqs_cos: torch.Tensor,
+    freqs_sin: torch.Tensor
+) -&gt; Tuple[torch.Tensor, torch.Tensor]:
+
+    # 將查詢和鍵張量轉換為浮點數，並重塑形狀以分離實部和虛部
+    xq_r, xq_i = xq.float().reshape(xq.shape[:-1] + (-1, 2)).unbind(-1)
+    xk_r, xk_i = xk.float().reshape(xk.shape[:-1] + (-1, 2)).unbind(-1)
+
+    # 重新塑形頻率張量以進行廣播
+    freqs_cos = reshape_for_broadcast(freqs_cos, xq_r)
+    freqs_sin = reshape_for_broadcast(freqs_sin, xq_r)
+
+    # 應用旋轉，分別計算旋轉後的實部和虛部
+    xq_out_r = xq_r * freqs_cos - xq_i * freqs_sin
+    xq_out_i = xq_r * freqs_sin + xq_i * freqs_cos
+    xk_out_r = xk_r * freqs_cos - xk_i * freqs_sin
+    xk_out_i = xk_r * freqs_sin + xk_i * freqs_cos
+
+    # 將最後兩個維度合併，並還原為原始張量的形狀
+    xq_out = torch.stack([xq_out_r, xq_out_i], dim=-1).flatten(3)
+    xk_out = torch.stack([xk_out_r, xk_out_i], dim=-1).flatten(3)
+
+    return xq_out.type_as(xq), xk_out.type_as(xk)
+</code></pre>
+<p>這裡我們給出可以測試<code>apply_rotary_emb</code>函數的代碼，大家也可以嘗試在代碼中添加斷點，來查看每一步的計算結果。</p>
+<pre><code class="language-python">xq = torch.randn(1, 50, 6, 48) # bs, seq_len, dim//n_head, n_head_dim
+xk = torch.randn(1, 50, 6, 48) # bs, seq_len, dim//n_head, n_head_dim
+
+# 使用 precompute_freqs_cis 函數獲取 sin和cos
+cos, sin = precompute_freqs_cis(288//6, 50)
+print(cos.shape, sin.shape)
+xq_out, xk_out = apply_rotary_emb(xq, xk, cos, sin)
+
+xq_out.shape, xk_out.shape
+</code></pre>
+<p>OUT:</p>
+<pre><code>torch.Size([50, 24]) torch.Size([50, 24])
+
+(torch.Size([1, 50, 6, 48]), torch.Size([1, 50, 6, 48]))
+</code></pre>
+<h4 id="5133-組裝-llama2-attention"><a class="header" href="#5133-組裝-llama2-attention">5.1.3.3 組裝 LLaMA2 Attention</a></h4>
+<p>在上面我們已經完成了旋轉嵌入的實現，接下來我們就可以構建 LLaMA2 Attention 模塊了。</p>
+<pre><code class="language-python">class Attention(nn.Module):
+    def __init__(self, args: ModelConfig):
+        super().__init__()
+        # 根據是否指定n_kv_heads，確定用於鍵（key）和值（value）的頭的數量。
+        self.n_kv_heads = args.n_heads if args.n_kv_heads is None else args.n_kv_heads
+        # 確保總頭數可以被鍵值頭數整除。
+        assert args.n_heads % self.n_kv_heads == 0
+
+        # 模型並行處理大小，默認為1。
+        model_parallel_size = 1
+        # 本地計算頭數，等於總頭數除以模型並行處理大小。
+        self.n_local_heads = args.n_heads // model_parallel_size
+        # 本地鍵值頭數，等於鍵值頭數除以模型並行處理大小。
+        self.n_local_kv_heads = self.n_kv_heads // model_parallel_size
+        # 重複次數，用於擴展鍵和值的尺寸。
+        self.n_rep = self.n_local_heads // self.n_local_kv_heads
+        # 每個頭的維度，等於模型維度除以頭的總數。
+        self.head_dim = args.dim // args.n_heads
+
+        # 定義權重矩陣。
+        self.wq = nn.Linear(args.dim, args.n_heads * self.head_dim, bias=False)
+        self.wk = nn.Linear(args.dim, self.n_kv_heads * self.head_dim, bias=False)
+        self.wv = nn.Linear(args.dim, self.n_kv_heads * self.head_dim, bias=False)
+        # 輸出權重矩陣。
+        self.wo = nn.Linear(args.n_heads * self.head_dim, args.dim, bias=False)
+
+        # 定義dropout。
+        self.attn_dropout = nn.Dropout(args.dropout)
+        self.resid_dropout = nn.Dropout(args.dropout)
+        # 保存dropout概率。
+        self.dropout = args.dropout
+
+        # 檢查是否使用Flash Attention（需要PyTorch &gt;= 2.0）。
+        self.flash = hasattr(torch.nn.functional, 'scaled_dot_product_attention')
+        if not self.flash:
+            # 若不支持Flash Attention，則使用手動實現的注意力機制，並設置mask。
+            print("WARNING: using slow attention. Flash Attention requires PyTorch &gt;= 2.0")
+            # 創建一個上三角矩陣，用於遮蔽未來信息。
+            mask = torch.full((1, 1, args.max_seq_len, args.max_seq_len), float("-inf"))
+            mask = torch.triu(mask, diagonal=1)
+            # 註冊為模型的緩衝區
+            self.register_buffer("mask", mask)
+
+    def forward(self, x: torch.Tensor, freqs_cos: torch.Tensor, freqs_sin: torch.Tensor):
+        # 獲取批次大小和序列長度，[batch_size, seq_len, dim]
+        bsz, seqlen, _ = x.shape
+
+        # 計算查詢（Q）、鍵（K）、值（V）。
+        xq, xk, xv = self.wq(x), self.wk(x), self.wv(x)
+        # 調整形狀以適應頭的維度。
+        xq = xq.view(bsz, seqlen, self.n_local_heads, self.head_dim)
+        xk = xk.view(bsz, seqlen, self.n_local_kv_heads, self.head_dim)
+        xv = xv.view(bsz, seqlen, self.n_local_kv_heads, self.head_dim)
+
+        # 應用旋轉位置嵌入（RoPE）。
+        xq, xk = apply_rotary_emb(xq, xk, freqs_cos, freqs_sin)
+
+        # 對鍵和值進行擴展以適應重複次數。
+        xk = repeat_kv(xk, self.n_rep)
+        xv = repeat_kv(xv, self.n_rep)
+
+        # 將頭作為批次維度處理。
+        xq = xq.transpose(1, 2)
+        xk = xk.transpose(1, 2)
+        xv = xv.transpose(1, 2)
+
+        # 根據是否支持Flash Attention，選擇實現方式。
+        if self.flash:
+            # 使用Flash Attention。
+            output = torch.nn.functional.scaled_dot_product_attention(xq, xk, xv, attn_mask=None, dropout_p=self.dropout if self.training else 0.0, is_causal=True)
+        else:
+            # 使用手動實現的注意力機制。
+            scores = torch.matmul(xq, xk.transpose(2, 3)) / math.sqrt(self.head_dim)
+            assert hasattr(self, 'mask')
+            scores = scores + self.mask[:, :, :seqlen, :seqlen]
+            scores = F.softmax(scores.float(), dim=-1).type_as(xq)
+            scores = self.attn_dropout(scores)
+            output = torch.matmul(scores, xv)
+
+        # 恢復時間維度併合並頭。
+        output = output.transpose(1, 2).contiguous().view(bsz, seqlen, -1)
+
+        # 最終投影回殘差流。
+        output = self.wo(output)
+        output = self.resid_dropout(output)
+        return output
+</code></pre>
+<p>同樣大家可以使用下面的代碼來對注意力模塊進行測試，可以看到代碼最終輸出的形狀為<code>torch.Size([1, 50, 768])</code>，與我們輸入的形狀一致，說明模塊的實現是正確的。</p>
+<pre><code class="language-python"># 創建Attention實例
+attention_model = Attention(args)
+
+# 模擬輸入數據
+batch_size = 1
+seq_len = 50  # 假設實際使用的序列長度為50
+dim = args.dim
+x = torch.rand(batch_size, seq_len, dim)  # 隨機生成輸入張量
+# freqs_cos = torch.rand(seq_len, dim // 2)  # 模擬cos頻率，用於RoPE
+# freqs_sin = torch.rand(seq_len, dim // 2)  # 模擬sin頻率，用於RoPE
+
+freqs_cos, freqs_sin = precompute_freqs_cis(dim//args.n_heads, seq_len)
+
+# 運行Attention模型
+output = attention_model(x, freqs_cos, freqs_sin)
+
+# attention出來之後的形狀 依然是[batch_size, seq_len, dim]
+print("Output shape:", output.shape)
+</code></pre>
+<p>OUT:</p>
+<pre><code>Output shape: torch.Size([1, 50, 768])
+</code></pre>
+<h3 id="514-構建-llama2-mlp模塊"><a class="header" href="#514-構建-llama2-mlp模塊">5.1.4 構建 LLaMA2 MLP模塊</a></h3>
+<p>相對於前面我們實現的LLaMA2 Attention模塊，LLaMA2 MLP模塊的實現要簡單一些。我們可以通過如下代碼實現<code>MLP</code>：</p>
+<pre><code class="language-python">class MLP(nn.Module):
+    def __init__(self, dim: int, hidden_dim: int, multiple_of: int, dropout: float):
+        super().__init__()
+        # 如果沒有指定隱藏層的維度，我們將其設置為輸入維度的4倍
+        # 然後將其減少到2/3，最後確保它是multiple_of的倍數
+        if hidden_dim is None:
+            hidden_dim = 4 * dim
+            hidden_dim = int(2 * hidden_dim / 3)
+            hidden_dim = multiple_of * ((hidden_dim + multiple_of - 1) // multiple_of)
+        # 定義第一層線性變換，從輸入維度到隱藏維度
+        self.w1 = nn.Linear(dim, hidden_dim, bias=False)
+        # 定義第二層線性變換，從隱藏維度到輸入維度
+        self.w2 = nn.Linear(hidden_dim, dim, bias=False)
+        # 定義第三層線性變換，從輸入維度到隱藏維度
+        self.w3 = nn.Linear(dim, hidden_dim, bias=False)
+        # 定義dropout層，用於防止過擬合
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        # 前向傳播函數
+        # 首先，輸入x通過第一層線性變換和SILU激活函數
+        # 然後，結果乘以輸入x通過第三層線性變換的結果
+        # 最後，通過第二層線性變換和dropout層
+        return self.dropout(self.w2(F.silu(self.w1(x)) * self.w3(x)))
+</code></pre>
+<p>我們著重觀察一下<code>forward</code>函數的實現，首先，輸入 <code>x</code> 通過第一層線性變換 <code>self.w1</code> 和 <code>SILU</code> 激活函數，然後，結果乘以輸入 <code>x</code> 通過第三層線性變換 <code>self.w3</code> 的結果，最後，通過第二層線性變換 <code>self.w2</code> 和 <code>dropout</code> 層，得到最終輸出。</p>
+<p>同樣大家可以使用下面的代碼來對<code>LLaMAMLP</code>模塊進行測試，可以看到代碼最終輸出的形狀為<code>torch.Size([1, 50, 768])</code>，與我們輸入的形狀一致，說明模塊的實現是正確的。</p>
+<pre><code class="language-python"># 創建MLP實例
+mlp = MLP(args.dim, args.hidden_dim, args.multiple_of, args.dropout)
+# 隨機生成數據
+x = torch.randn(1, 50, args.dim)
+# 運行MLP模型
+output = mlp(x)
+print(output.shape)
+</code></pre>
+<p>OUT:</p>
+<pre><code>torch.Size([1, 50, 768])
+</code></pre>
+<h3 id="515-llama2-decoder-layer"><a class="header" href="#515-llama2-decoder-layer">5.1.5 LLaMA2 Decoder Layer</a></h3>
+<p>到這裡，我們已經實現了<code>LLaMA2</code>模型的<code>Attention</code>模塊和<code>MLP</code>模塊，接下來我們就可以構建<code>LLaMA2</code>的<code>Decoder Layer</code>了。</p>
+<pre><code class="language-python">class DecoderLayer(nn.Module):
+    def __init__(self, layer_id: int, args: ModelConfig):
+        super().__init__()
+        # 定義多頭注意力的頭數
+        self.n_heads = args.n_heads
+        # 定義輸入維度
+        self.dim = args.dim
+        # 定義每個頭的維度，等於輸入維度除以頭數
+        self.head_dim = args.dim // args.n_heads
+        # 定義LLaMA2Attention對象，用於進行多頭注意力計算
+        self.attention = Attention(args)
+        # 定義LLaMAMLP對象，用於進行前饋神經網絡計算
+        self.feed_forward = MLP(
+            dim=args.dim,
+            hidden_dim=args.hidden_dim,
+            multiple_of=args.multiple_of,
+            dropout=args.dropout,
+        )
+        # 定義層的ID
+        self.layer_id = layer_id
+        # 定義注意力計算的歸一化層
+        self.attention_norm = RMSNorm(args.dim, eps=args.norm_eps)
+        # 定義前饋神經網絡計算的歸一化層
+        self.ffn_norm = RMSNorm(args.dim, eps=args.norm_eps)
+
+    def forward(self, x, freqs_cos, freqs_sin):
+        # 前向傳播函數
+        # 首先，輸入x經過注意力歸一化層，然後進行注意力計算，結果與輸入x相加得到h
+        # 然後，h經過前饋神經網絡歸一化層，然後進行前饋神經網絡計算，結果與h相加得到輸出
+        h = x + self.attention.forward(self.attention_norm(x), freqs_cos, freqs_sin)
+        out = h + self.feed_forward.forward(self.ffn_norm(h))
+        return out
+</code></pre>
+<p><code>DecoderLayer</code>就是把我們上面完成的<code>Attention</code>模塊和<code>MLP</code>模塊組合在一起，實現了一個完整的<code>Transformer</code>模塊。</p>
+<p>同樣大家可以使用下面的代碼來對<code>DecoderLayer</code>模塊進行測試，可以看到代碼最終輸出的形狀為<code>torch.Size([1, 50, 768])</code>，與我們輸入的形狀一致，說明模塊的實現是正確的。</p>
+<pre><code class="language-python"># 創建LLaMADecoderLayer實例
+decoderlayer = DecoderLayer(0, args)
+
+# 模擬輸入數據
+dim = args.dim
+seq_len = 50
+
+x = torch.randn(1, seq_len, dim) # [bs, seq_len, dim]
+
+freqs_cos, freqs_sin = precompute_freqs_cis(dim//args.n_heads, seq_len)
+
+out = decoderlayer(x, freqs_cos, freqs_sin)
+
+print(out.shape) # 形狀和輸入的x一樣 [batch_size, seq_len, dim]
+</code></pre>
+<p>OUT:</p>
+<pre><code>torch.Size([1, 50, 768])
+</code></pre>
+<h3 id="516-構建-llama2-模型"><a class="header" href="#516-構建-llama2-模型">5.1.6 構建 LLaMA2 模型</a></h3>
+<p>好了，我們已經完了上述所有的模塊的實現，接下來就是激動人心的時刻，我們可以構建<code>LLaMA2</code>模型了。，<code>LLaMA2</code>模型就是將<code>DecoderLayer</code>模塊堆疊起來，構成一個完整的<code>Transformer</code>模型。</p>
+<pre><code class="language-python">class Transformer(PreTrainedModel):
+    config_class = ModelConfig  # 配置類
+    last_loss: Optional[torch.Tensor] # 記錄最後一次計算的損失
+
+    def __init__(self, args: ModelConfig = None):
+        super().__init__(args)
+        # 初始化模型參數
+        self.args = args
+        # 詞彙表大小
+        self.vocab_size = args.vocab_size
+        # 層數
+        self.n_layers = args.n_layers
+
+        # 詞嵌入層
+        self.tok_embeddings = nn.Embedding(args.vocab_size, args.dim)
+        # Dropout層
+        self.dropout = nn.Dropout(args.dropout)
+        # Decoder層
+        self.layers = torch.nn.ModuleList()
+        for layer_id in range(args.n_layers):
+            self.layers.append(DecoderLayer(layer_id, args))
+        # 歸一化層
+        self.norm = RMSNorm(args.dim, eps=args.norm_eps)
+        # 輸出層
+        self.output = nn.Linear(args.dim, args.vocab_size, bias=False)
+
+        # 將詞嵌入層的權重與輸出層的權重共享
+        self.tok_embeddings.weight = self.output.weight 
+
+        # 預計算相對位置嵌入的頻率
+        freqs_cos, freqs_sin = precompute_freqs_cis(self.args.dim // self.args.n_heads, self.args.max_seq_len)
+        self.register_buffer("freqs_cos", freqs_cos, persistent=False)
+        self.register_buffer("freqs_sin", freqs_sin, persistent=False)
+
+        # 初始化所有權重
+        self.apply(self._init_weights)
+        # 對殘差投影進行特殊的縮放初始化
+        for pn, p in self.named_parameters():
+            if pn.endswith('w3.weight') or pn.endswith('wo.weight'):
+                torch.nn.init.normal_(p, mean=0.0, std=0.02/math.sqrt(2 * args.n_layers))
+
+        # 初始化最後一次前向傳播的損失屬性
+        self.last_loss = None
+        self.OUT = CausalLMOutputWithPast()  # 輸出容器
+        self._no_split_modules = [name for name, _ in self.named_modules()]  # 不分割的模塊列表
+
+    def _init_weights(self, module):
+        # 初始化權重的函數
+        if isinstance(module, nn.Linear):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None:
+                torch.nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+    
+    def forward(self, tokens: torch.Tensor, targets: Optional[torch.Tensor] = None, **kwargs) -&gt; torch.Tensor:
+        """
+        - tokens: Optional[torch.Tensor], 輸入 token 張量。
+        - targets: Optional[torch.Tensor], 目標 token 張量。
+        - kv_cache: bool, 是否使用鍵值緩存。
+        - kwargs: 其他關鍵字參數。
+
+        - self.OUT: CausalLMOutputWithPast, 包含 logits 和損失。
+        """
+
+        if 'input_ids' in kwargs:
+            tokens = kwargs['input_ids']
+        if 'attention_mask' in kwargs:
+            targets = kwargs['attention_mask']
+
+        # 前向傳播函數
+        _bsz, seqlen = tokens.shape
+        # 通過詞嵌入層和Dropout層
+        h = self.tok_embeddings(tokens)
+        h = self.dropout(h)
+        # 獲取相對位置嵌入的頻率
+        freqs_cos = self.freqs_cos[:seqlen]
+        freqs_sin = self.freqs_sin[:seqlen]
+
+        # 通過Decoder層
+        for layer in self.layers:
+            h = layer(h, freqs_cos, freqs_sin)
+        # 通過歸一化層
+        h = self.norm(h)
+
+        if targets is not None:
+            # 如果給定了目標，計算損失
+            logits = self.output(h)
+            self.last_loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1), ignore_index=0, reduction='none')
+        else:
+            # 推理時的小優化：只對最後一個位置的輸出進行前向傳播
+            logits = self.output(h[:, [-1], :]) 
+            self.last_loss = None
+
+        # 設置輸出
+        self.OUT.__setitem__('logits', logits)
+        self.OUT.__setitem__('last_loss', self.last_loss)
+        return self.OUT
+
+    
+    @torch.inference_mode()
+    def generate(self, idx, stop_id=None, max_new_tokens=256, temperature=1.0, top_k=None):
+        """
+        給定輸入序列 idx（形狀為 (bz,seq_len) 的長整型張量），通過多次生成新 token 來完成序列。
+        在 model.eval() 模式下運行。效率較低的採樣版本，沒有使用鍵k/v cache。
+        """
+        index = idx.shape[1]
+        for _ in range(max_new_tokens):
+            # 如果序列上下文過長，截斷它到最大長度
+            idx_cond = idx if idx.size(1) &lt;= self.args.max_seq_len else idx[:, -self.args.max_seq_len:]
+            
+            # 前向傳播獲取序列中最後一個位置的 logits
+            logits = self(idx_cond).logits
+            logits = logits[:, -1, :] # 只保留最後一個時間步的輸出
+            
+            if temperature == 0.0:
+                # 選擇最有可能的索引
+                _, idx_next = torch.topk(logits, k=1, dim=-1)
+            else:
+                # 縮放 logits 並應用 softmax
+                logits = logits / temperature
+                if top_k is not None:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits &lt; v[:, [-1]]] = -float('Inf')
+                probs = F.softmax(logits, dim=-1)
+                idx_next = torch.multinomial(probs, num_samples=1)
+            
+
+            if idx_next == stop_id:
+                break
+
+            # 將採樣的索引添加到序列中並繼續
+            idx = torch.cat((idx, idx_next), dim=1)
+
+        return idx[:, index:] # 只返回生成的token
+</code></pre>
+<p>同樣大家可以使用下面的代碼來對<code>Transformer</code>模塊進行測試，可以看到代碼最終輸出的形狀為<code>torch.Size([1, 1, 6144])</code>，與我們輸入的形狀一致，說明模塊的實現是正確的。</p>
+<pre><code class="language-python"># LLaMA2Model.forward 接受兩個參數，tokens和targets，其中tokens是輸入的張量, 應為int類型
+x = torch.randint(0, 6144, (1, 50)) # [bs, seq_len]
+# 實例化LLaMA2Model
+model = Transformer(args=args)
+# 計算model的全部參數
+num_params = sum(p.numel() for p in model.parameters())
+print('Number of parameters:', num_params)
+
+out = model(x)
+print(out.logits.shape) # [batch_size, 1, vocab_size]
+</code></pre>
+<p>OUT:</p>
+<pre><code>Number of parameters: 82594560
+torch.Size([1, 1, 6144])
+</code></pre>
+<h2 id="52-訓練-tokenizer"><a class="header" href="#52-訓練-tokenizer">5.2 訓練 Tokenizer</a></h2>
+<p>在自然語言處理 (NLP) 中，Tokenizer 是一種將文本分解為較小單位（稱為 token）的工具。這些 token 可以是詞、子詞、字符，甚至是特定的符號。Tokenization 是 NLP 中的第一步，直接影響後續處理和分析的效果。不同類型的 tokenizer 適用於不同的應用場景，以下是幾種常見的 tokenizer 及其特點。</p>
+<h3 id="521-word-based-tokenizer"><a class="header" href="#521-word-based-tokenizer">5.2.1 Word-based Tokenizer</a></h3>
+<p><strong>Word-based Tokenizer</strong> 是最簡單和直觀的一種分詞方法。它將文本按空格和標點符號分割成單詞。這種方法的優點在於其簡單和直接，易於實現，且與人類對語言的直覺相符。然而，它也存在一些明顯的缺點，如無法處理未登錄詞（OOV，out-of-vocabulary）和罕見詞，對複合詞（如“New York”）或縮略詞（如“don't”）的處理也不夠精細。此外，Word-based Tokenizer 在處理不同語言時也會遇到挑戰，因為一些語言（如中文、日文）沒有顯式的單詞分隔符。</p>
+<p>示例：</p>
+<pre><code>Input: "Hello, world! There is Datawhale."
+Output: ["Hello", ",", "world", "!", "There", "is", "Datawhale", "."]
+</code></pre>
+<p>在這個例子中，輸入的句子被分割成一系列單詞和標點符號，每個單詞或標點符號都作為一個獨立的 token。</p>
+<h3 id="522-character-based-tokenizer"><a class="header" href="#522-character-based-tokenizer">5.2.2 Character-based Tokenizer</a></h3>
+<p><strong>Character-based Tokenizer</strong> 將文本中的每個字符視為一個獨立的 token。這種方法能非常精細地處理文本，適用於處理拼寫錯誤、未登錄詞或新詞。由於每個字符都是一個獨立的 token，因此這種方法可以捕捉到非常細微的語言特徵。這對於一些特定的應用場景，如生成式任務或需要處理大量未登錄詞的任務，特別有用。但是，這種方法也會導致 token 序列變得非常長，增加了模型的計算複雜度和訓練時間。此外，字符級的分割可能會丟失一些詞級別的語義信息，使得模型難以理解上下文。</p>
+<p>示例：</p>
+<pre><code>Input: "Hello"
+Output: ["H", "e", "l", "l", "o"]
+</code></pre>
+<p>在這個例子中，單詞“Hello”被分割成單個字符，每個字符作為一個獨立的 token。這種方法能夠處理任何語言和字符集，具有極大的靈活性。</p>
+<h3 id="523-subword-tokenizer"><a class="header" href="#523-subword-tokenizer">5.2.3 Subword Tokenizer</a></h3>
+<p><strong>Subword Tokenizer</strong> 介於詞和字符之間，能夠更好地平衡分詞的細粒度和處理未登錄詞的能力。Subword Tokenizer 的關鍵思想是將文本分割成比單詞更小的單位，但又比字符更大，這樣既能處理未知詞，又能保持一定的語義信息。常見的子詞分詞方法包括 BPE、WordPiece 和 Unigram。</p>
+<h4 id="1byte-pair-encoding-bpe"><a class="header" href="#1byte-pair-encoding-bpe">（1）Byte Pair Encoding (BPE)</a></h4>
+<p><strong>BPE</strong> 是一種基於統計方法，通過反覆合併頻率最高的字符或字符序列對來生成子詞詞典。這種方法的優點在於其簡單和高效，能夠有效地處理未知詞和罕見詞，同時保持較低的詞典大小。BPE 的合併過程是自底向上的，逐步將頻率最高的字符對合併成新的子詞，直到達到預定的詞典大小或不再有高頻的字符對。</p>
+<p>示例：</p>
+<pre><code>Input: "lower"
+Output: ["low", "er"]
+
+Input: "newest"
+Output: ["new", "est"]
+</code></pre>
+<p>在這個例子中，單詞“lower”被分割成子詞“low”和“er”，而“newest”被分割成“new”和“est”。這種方法有效地處理了詞幹和詞綴，保持了單詞的基本語義結構。</p>
+<h4 id="2wordpiece"><a class="header" href="#2wordpiece">（2）WordPiece</a></h4>
+<p><strong>WordPiece</strong> 是另一種基於子詞的分詞方法，最初用於谷歌的 BERT 模型。與 BPE 類似，WordPiece 通過最大化子詞序列的似然函數來生成詞典，但在合併子詞時更注重語言模型的優化。WordPiece 會優先選擇能夠最大化整體句子概率的子詞，使得分詞結果在語言模型中具有更高的概率。</p>
+<p>示例：</p>
+<pre><code>Input: "unhappiness"
+Output: ["un", "##happiness"]
+</code></pre>
+<p>在這個例子中，單詞“unhappiness”被分割成子詞“un”和“##happiness”，其中“##”表示這是一個後綴子詞。通過這種方式，WordPiece 能夠更好地處理複合詞和派生詞，保留更多的語義信息。</p>
+<h4 id="3unigram"><a class="header" href="#3unigram">（3）Unigram</a></h4>
+<p><strong>Unigram</strong> 分詞方法基於概率模型，通過選擇具有最高概率的子詞來分割文本。Unigram 詞典是通過訓練語言模型生成的，可以處理多種語言和不同類型的文本。Unigram 模型會為每個子詞分配一個概率，然後根據這些概率進行最優分割。</p>
+<p>示例：</p>
+<pre><code>Input: "unhappiness"
+Output: ["un", "happiness"]
+
+Input: "newest"
+Output: ["new", "est"]
+</code></pre>
+<p>在這個例子中，單詞“unhappiness”被分割成子詞“un”和“happiness”，而“newest”被分割成“new”和“est”。這種方法通過概率模型有效地處理了子詞分割，使得分割結果更符合語言使用習慣。</p>
+<p>每種 Tokenizer 方法都有其特定的應用場景和優缺點，選擇適合的 Tokenizer 對於自然語言處理任務的成功至關重要。</p>
+<h3 id="524-訓練一個-tokenizer"><a class="header" href="#524-訓練一個-tokenizer">5.2.4 訓練一個 Tokenizer</a></h3>
+<p>這裡我們選擇使用 BPE 算法來訓練一個 Subword Tokenizer。BPE 是一種簡單而有效的分詞方法，能夠處理未登錄詞和罕見詞，同時保持較小的詞典大小。我們將使用 Hugging Face 的 <code>tokenizers</code> 庫來訓練一個 BPE Tokenizer。</p>
+<h4 id="step-1-安裝和導入依賴庫"><a class="header" href="#step-1-安裝和導入依賴庫">Step 1: 安裝和導入依賴庫</a></h4>
+<p>首先，我們需要安裝 <code>tokenizers</code> 庫，除此之外還需要安裝 <code>datasets</code> 和 <code>transformers</code> 庫，用於加載訓練數據和加載訓練完成後的 Tokenizer。</p>
+<pre><code class="language-bash">pip install tokenizers datasets transformers
+</code></pre>
+<p>然後，導入所需的庫。</p>
+<pre><code class="language-python">import random
+import json
+import os
+from transformers import AutoTokenizer, PreTrainedTokenizerFast
+from tokenizers import (
+    decoders,
+    models,
+    pre_tokenizers,
+    trainers,
+    Tokenizer,
+)
+from tokenizers.normalizers import NFKC
+from typing import Generator
+</code></pre>
+<h4 id="step-2-加載訓練數據"><a class="header" href="#step-2-加載訓練數據">Step 2: 加載訓練數據</a></h4>
+<p>這裡我們使用與預訓練相同的數據集（出門問問序列猴子開源數據集）訓練tokenizer，可使用<code>code/download_dataset.sh</code> 和 <code>code/deal_dataset.py</code> 下載和預處理數據集。</p>
+<blockquote>
+<p>注：由於數據集過大，可能會導致在訓練過程中內存不足。因為本項目為學習目的，建議學習者手動分割小部分數據集用於訓練驗證，筆者也在 Github 倉庫中存放了訓練好的 tokenizer，可以直接使用。</p>
+</blockquote>
+<pre><code class="language-python">def read_texts_from_jsonl(file_path: str) -&gt; Generator[str, None, None]:
+    """讀取JSONL文件並安全提取文本數據"""
+    with open(file_path, 'r', encoding='utf-8') as f:
+        for line_num, line in enumerate(f, 1):
+            try:
+                data = json.loads(line)
+                if 'text' not in data:
+                    raise KeyError(f"Missing 'text' field in line {line_num}")
+                yield data['text']
+            except json.JSONDecodeError:
+                print(f"Error decoding JSON in line {line_num}")
+                continue
+            except KeyError as e:
+                print(e)
+                continue
+</code></pre>
+<h4 id="step-3-創建配置文件"><a class="header" href="#step-3-創建配置文件">Step 3: 創建配置文件</a></h4>
+<p>在訓練 BPE Tokenizer 之前，我們需要創建一個完整的 <code>Tokenizer</code> 配置文件，包括 <code>tokenizer_config.json</code> 和 <code>special_tokens_map.json</code>。這些配置文件定義了 <code>Tokenizer</code> 的參數和特殊標記，用於訓練和加載 <code>Tokenizer</code>。此處的<code>chat_template</code>我們與<code>Qwen2.5</code>模型保持一致。</p>
+<pre><code class="language-python">def create_tokenizer_config(save_dir: str) -&gt; None:
+    """創建完整的tokenizer配置文件"""
+    config = {
+        "add_bos_token": False,
+        "add_eos_token": False,
+        "add_prefix_space": False,
+        "bos_token": "&lt;|im_start|&gt;",
+        "eos_token": "&lt;|im_end|&gt;",
+        "pad_token": "&lt;|im_end|&gt;",
+        "unk_token": "&lt;unk&gt;",
+        "model_max_length": 1000000000000000019884624838656,
+        "clean_up_tokenization_spaces": False,
+        "tokenizer_class": "PreTrainedTokenizerFast",
+        "chat_template": (
+            "{% for message in messages %}"
+            "{% if message['role'] == 'system' %}"
+            "&lt;|im_start|&gt;system\n{{ message['content'] }}&lt;|im_end|&gt;\n"
+            "{% elif message['role'] == 'user' %}"
+            "&lt;|im_start|&gt;user\n{{ message['content'] }}&lt;|im_end|&gt;\n"
+            "{% elif message['role'] == 'assistant' %}"
+            "&lt;|im_start|&gt;assistant\n{{ message['content'] }}&lt;|im_end|&gt;\n"
+            "{% endif %}"
+            "{% endfor %}"
+            "{% if add_generation_prompt %}"
+            "{{ '&lt;|im_start|&gt;assistant\n' }}"
+            "{% endif %}"
+        )
+    }
+
+    # 保存主配置文件
+    with open(os.path.join(save_dir, "tokenizer_config.json"), "w", encoding="utf-8") as f:
+        json.dump(config, f, ensure_ascii=False, indent=4)
+
+    # 創建special_tokens_map.json
+    special_tokens_map = {
+        "bos_token": "&lt;|im_start|&gt;",
+        "eos_token": "&lt;|im_end|&gt;",
+        "unk_token": "&lt;unk&gt;",
+        "pad_token": "&lt;|im_end|&gt;",
+        "additional_special_tokens": ["&lt;s&gt;", "&lt;/s&gt;"]
+    }
+    with open(os.path.join(save_dir, "special_tokens_map.json"), "w", encoding="utf-8") as f:
+        json.dump(special_tokens_map, f, ensure_ascii=False, indent=4)
+</code></pre>
+<h4 id="step-4-訓練-bpe-tokenizer"><a class="header" href="#step-4-訓練-bpe-tokenizer">Step 4: 訓練 BPE Tokenizer</a></h4>
+<p>在訓練 BPE Tokenizer 之前，我們需要定義一個訓練函數，用於訓練 Tokenizer 並保存訓練好的 Tokenizer 文件。這裡我們使用 <code>tokenizers</code> 庫中的 <code>Tokenizer</code> 類來訓練 BPE Tokenizer。</p>
+<p>可以看到我們在訓練 Tokenizer 時，配置了一些特殊的 token，如 <code>&lt;unk&gt;</code>、<code>&lt;s&gt;</code>、<code>&lt;/s&gt;</code>、<code>&lt;|im_start|&gt;</code> 和 <code>&lt;|im_end|&gt;</code>。這些 token 用於標記未知詞、句子的開始和結束，以及對話的開始和結束。這些特殊 token 可以幫助模型更好地理解文本數據，提高模型的泛化能力和效果。</p>
+<pre><code class="language-python">def train_tokenizer(data_path: str, save_dir: str, vocab_size: int = 8192) -&gt; None:
+    """訓練並保存自定義tokenizer"""
+    os.makedirs(save_dir, exist_ok=True)
+    
+    # 初始化tokenizer
+    tokenizer = Tokenizer(models.BPE(unk_token="&lt;unk&gt;"))
+    tokenizer.normalizer = NFKC()  # 添加文本規範化
+    tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+    tokenizer.decoder = decoders.ByteLevel()
+
+    # 配置特殊token
+    special_tokens = [
+        "&lt;unk&gt;", 
+        "&lt;s&gt;", 
+        "&lt;/s&gt;", 
+        "&lt;|im_start|&gt;", 
+        "&lt;|im_end|&gt;"
+    ]
+
+    # 配置訓練器
+    trainer = trainers.BpeTrainer(
+        vocab_size=vocab_size,
+        special_tokens=special_tokens,
+        min_frequency=2,  # 提高低頻詞過濾
+        show_progress=True,
+        initial_alphabet=pre_tokenizers.ByteLevel.alphabet()
+    )
+
+    # 訓練tokenizer
+    print(f"Training tokenizer with data from {data_path}")
+    texts = read_texts_from_jsonl(data_path)
+    tokenizer.train_from_iterator(texts, trainer=trainer, length=os.path.getsize(data_path))
+
+    # 驗證特殊token映射
+    try:
+        assert tokenizer.token_to_id("&lt;unk&gt;") == 0
+        assert tokenizer.token_to_id("&lt;s&gt;") == 1
+        assert tokenizer.token_to_id("&lt;/s&gt;") == 2
+        assert tokenizer.token_to_id("&lt;|im_start|&gt;") == 3
+        assert tokenizer.token_to_id("&lt;|im_end|&gt;") == 4
+    except AssertionError as e:
+        print("Special tokens mapping error:", e)
+        raise
+
+    # 保存tokenizer文件
+    tokenizer.save(os.path.join(save_dir, "tokenizer.json"))
+    
+    # 創建配置文件
+    create_tokenizer_config(save_dir)
+    print(f"Tokenizer saved to {save_dir}")
+</code></pre>
+<h4 id="step-5-使用訓練好的-tokenizer"><a class="header" href="#step-5-使用訓練好的-tokenizer">Step 5: 使用訓練好的 Tokenizer</a></h4>
+<p>我們可以使用訓練好的 Tokenizer 來處理文本數據，如編碼、解碼、生成對話等。下面是一個簡單的示例，展示瞭如何使用訓練好的 Tokenizer 來處理文本數據。</p>
+<pre><code class="language-python">def eval_tokenizer(tokenizer_path: str) -&gt; None:
+    """評估tokenizer功能"""
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(tokenizer_path)
+    except Exception as e:
+        print(f"Error loading tokenizer: {e}")
+        return
+
+    # 測試基本屬性
+    print("\n=== Tokenizer基本信息 ===")
+    print(f"Vocab size: {len(tokenizer)}")
+    print(f"Special tokens: {tokenizer.all_special_tokens}")
+    print(f"Special token IDs: {tokenizer.all_special_ids}")
+
+    # 測試聊天模板
+    messages = [
+        {"role": "system", "content": "你是一個AI助手。"},
+        {"role": "user", "content": "How are you?"},
+        {"role": "assistant", "content": "I'm fine, thank you. and you?"},
+        {"role": "user", "content": "I'm good too."},
+        {"role": "assistant", "content": "That's great to hear!"},
+    ]
+    
+    print("\n=== 聊天模板測試 ===")
+    prompt = tokenizer.apply_chat_template(
+        messages, 
+        tokenize=False, 
+        # add_generation_prompt=True
+    )
+    print("Generated prompt:\n", prompt, sep="")
+
+    # 測試編碼解碼
+    print("\n=== 編碼解碼測試 ===")
+    encoded = tokenizer(prompt, truncation=True, max_length=256)
+    decoded = tokenizer.decode(encoded["input_ids"], skip_special_tokens=False)
+    print("Decoded text matches original:", decoded == prompt)
+
+    # 測試特殊token處理
+    print("\n=== 特殊token處理 ===")
+    test_text = "&lt;|im_start|&gt;user\nHello&lt;|im_end|&gt;"
+    encoded = tokenizer(test_text).input_ids
+    decoded = tokenizer.decode(encoded)
+    print(f"Original: {test_text}")
+    print(f"Decoded:  {decoded}")
+    print("Special tokens preserved:", decoded == test_text)
+</code></pre>
+<pre><code class="language-python">eval_tokenizer('your tokenizer path')
+</code></pre>
+<p>OUT:</p>
+<pre><code>=== Tokenizer基本信息 ===
+Vocab size: 6144
+Special tokens: ['&lt;|im_start|&gt;', '&lt;|im_end|&gt;', '&lt;unk&gt;', '&lt;s&gt;', '&lt;/s&gt;']
+Special token IDs: [3, 4, 0, 1, 2]
+
+=== 聊天模板測試 ===
+Generated prompt:
+&lt;|im_start|&gt;system
+你是一個AI助手。&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+How are you?&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+I'm fine, thank you. and you?&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+I'm good too.&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+That's great to hear!&lt;|im_end|&gt;
+
+
+=== 編碼解碼測試 ===
+Decoded text matches original: False
+
+=== 特殊token處理 ===
+Original: &lt;|im_start|&gt;user
+Hello&lt;|im_end|&gt;
+Decoded:  &lt;|im_start|&gt; user
+Hello&lt;|im_end|&gt;
+Special tokens preserved: False
+</code></pre>
+<h2 id="53-預訓練一個小型llm"><a class="header" href="#53-預訓練一個小型llm">5.3 預訓練一個小型LLM</a></h2>
+<p>在前面的章節中，我們熟悉了各種大模型的模型結構，以及如如何訓練Tokenizer。在本節中，我們將動手訓練一個八千萬參數的LLM。</p>
+<h3 id="531-數據下載"><a class="header" href="#531-數據下載">5.3.1 數據下載</a></h3>
+<p>首先，我們需要下載預訓練數據集。在這裡，我們使用兩個開源的數據集，包含了大量的中文對話數據，可以用於訓練對話生成模型。</p>
+<ul>
+<li>
+<p>出門問問序列猴子開源數據集：出門問問序列猴子通用文本數據集由來自網頁、百科、博客、問答、開源代碼、書籍、報刊、專利、教材、考題等多種公開可獲取的數據進行彙總清洗之後而形成的大語言模型預訓練語料。總量大概在 10B Token。</p>
+</li>
+<li>
+<p>BelleGroup：350萬條中文對話數據集，包含了人機對話、人人對話、人物對話等多種對話數據，可以用於訓練對話生成模型。</p>
+</li>
+</ul>
+<pre><code class="language-python"># 下載預訓練數據集
+os.system("modelscope download --dataset ddzhu123/seq-monkey mobvoi_seq_monkey_general_open_corpus.jsonl.tar.bz2 --local_dir your_local_dir")
+# 解壓預訓練數據集
+os.system("tar -xvf your_local_dir/mobvoi_seq_monkey_general_open_corpus.jsonl.tar.bz2")
+
+# 下載SFT數據集
+os.system(f'huggingface-cli download --repo-type dataset --resume-download BelleGroup/train_3.5M_CN --local-dir BelleGroup')
+
+
+
+# 1 處理預訓練數據
+def split_text(text, chunk_size=512):
+    """將文本按指定長度切分成塊"""
+    return [text[i:i+chunk_size] for i in range(0, len(text), chunk_size)]
+
+input_file = 'mobvoi_seq_monkey_general_open_corpus.jsonl'
+
+with open('seq_monkey_datawhale.jsonl', 'a', encoding='utf-8') as pretrain:
+    with open(input_file, 'r', encoding='utf-8') as f:
+        data = f.readlines()
+        for line in tqdm(data, desc=f"Processing lines in {input_file}", leave=False):  # 添加行級別的進度條
+            line = json.loads(line)
+            text = line['text']
+            chunks = split_text(text)
+            for chunk in chunks:
+                pretrain.write(json.dumps({'text': chunk}, ensure_ascii=False) + '\n')
+
+# 2 處理SFT數據
+
+def convert_message(data):
+    """
+    將原始數據轉換為標準格式
+    """
+    message = [
+        {"role": "system", "content": "你是一個AI助手"},
+    ]
+    for item in data:
+        if item['from'] == 'human':
+            message.append({'role': 'user', 'content': item['value']})
+        elif item['from'] == 'assistant':
+            message.append({'role': 'assistant', 'content': item['value']})
+    return message
+
+with open('BelleGroup_sft.jsonl', 'a', encoding='utf-8') as sft:
+    with open('BelleGroup/train_3.5M_CN.json', 'r', encoding='utf-8') as f:
+        data = f.readlines()
+        for item in tqdm(data, desc="Processing", unit="lines"):
+            item = json.loads(item)
+            message = convert_message(item['conversations'])
+            sft.write(json.dumps(message, ensure_ascii=False) + '\n')
+</code></pre>
+<h3 id="532-訓練-tokenizer"><a class="header" href="#532-訓練-tokenizer">5.3.2 訓練 Tokenizer</a></h3>
+<p>首先，我們需要為文本處理訓練一個Tokenizer。Tokenizer的作用是將文本轉換為數字序列，以便模型能夠理解和處理。我們使用的數據集是 <a href="https://www.modelscope.cn/datasets/ddzhu123/seq-monkey/files">出門問問序列猴子開源數據集</a> ，這個數據集包含了大量的中文文本數據，可以用於訓練Tokenizer。</p>
+<blockquote>
+<p>注：由於數據集較大，如果大家在自己本地電腦訓練的話進度比較慢，所以在這裡我們提供了一個已經訓練好的Tokenizer，大家可以直接使用。如果大家想要自己訓練的話，可以參考下面的代碼。</p>
+</blockquote>
+<pre><code class="language-bash">python code/train_tokenizer.py
+</code></pre>
+<pre><code class="language-python">import random
+import json
+import os
+from transformers import AutoTokenizer, PreTrainedTokenizerFast
+from tokenizers import (
+    decoders,
+    models,
+    pre_tokenizers,
+    trainers,
+    Tokenizer,
+)
+from tokenizers.normalizers import NFKC
+from typing import Generator
+
+random.seed(42)
+
+def read_texts_from_jsonl(file_path: str) -&gt; Generator[str, None, None]:
+    """讀取JSONL文件並安全提取文本數據"""
+    with open(file_path, 'r', encoding='utf-8') as f:
+        for line_num, line in enumerate(f, 1):
+            try:
+                data = json.loads(line)
+                if 'text' not in data:
+                    raise KeyError(f"Missing 'text' field in line {line_num}")
+                yield data['text']
+            except json.JSONDecodeError:
+                print(f"Error decoding JSON in line {line_num}")
+                continue
+            except KeyError as e:
+                print(e)
+                continue
+
+def create_tokenizer_config(save_dir: str) -&gt; None:
+    """創建完整的tokenizer配置文件"""
+    config = {
+        "add_bos_token": False,
+        "add_eos_token": False,
+        "add_prefix_space": True,
+        "bos_token": "&lt;|im_start|&gt;",
+        "eos_token": "&lt;|im_end|&gt;",
+        "pad_token": "&lt;|im_end|&gt;",
+        "unk_token": "&lt;unk&gt;",
+        "model_max_length": 1000000000000000019884624838656,
+        "clean_up_tokenization_spaces": False,
+        "tokenizer_class": "PreTrainedTokenizerFast",
+        "chat_template": (
+            "{% for message in messages %}"
+            "{% if message['role'] == 'system' %}"
+            "&lt;|im_start|&gt;system\n{{ message['content'] }}&lt;|im_end|&gt;\n"
+            "{% elif message['role'] == 'user' %}"
+            "&lt;|im_start|&gt;user\n{{ message['content'] }}&lt;|im_end|&gt;\n"
+            "{% elif message['role'] == 'assistant' %}"
+            "&lt;|im_start|&gt;assistant\n{{ message['content'] }}&lt;|im_end|&gt;\n"
+            "{% endif %}"
+            "{% endfor %}"
+            "{% if add_generation_prompt %}"
+            "{{ '&lt;|im_start|&gt;assistant\n' }}"
+            "{% endif %}"
+        )
+    }
+
+    # 保存主配置文件
+    with open(os.path.join(save_dir, "tokenizer_config.json"), "w", encoding="utf-8") as f:
+        json.dump(config, f, ensure_ascii=False, indent=4)
+
+    # 創建special_tokens_map.json
+    special_tokens_map = {
+        "bos_token": "&lt;|im_start|&gt;",
+        "eos_token": "&lt;|im_end|&gt;",
+        "unk_token": "&lt;unk&gt;",
+        "pad_token": "&lt;|im_end|&gt;",
+        "additional_special_tokens": ["&lt;s&gt;", "&lt;/s&gt;"]
+    }
+    with open(os.path.join(save_dir, "special_tokens_map.json"), "w", encoding="utf-8") as f:
+        json.dump(special_tokens_map, f, ensure_ascii=False, indent=4)
+
+def train_tokenizer(data_path: str, save_dir: str, vocab_size: int = 8192) -&gt; None:
+    """訓練並保存自定義tokenizer"""
+    os.makedirs(save_dir, exist_ok=True)
+    
+    # 初始化tokenizer
+    tokenizer = Tokenizer(models.BPE(unk_token="&lt;unk&gt;"))
+    tokenizer.normalizer = NFKC()  # 添加文本規範化
+    tokenizer.pre_tokenizer = pre_tokenizers.ByteLevel(add_prefix_space=False)
+    tokenizer.decoder = decoders.ByteLevel()
+
+    # 配置特殊token
+    special_tokens = [
+        "&lt;unk&gt;", 
+        "&lt;s&gt;", 
+        "&lt;/s&gt;", 
+        "&lt;|im_start|&gt;", 
+        "&lt;|im_end|&gt;"
+    ]
+
+    # 配置訓練器
+    trainer = trainers.BpeTrainer(
+        vocab_size=vocab_size,
+        special_tokens=special_tokens,
+        min_frequency=2,  # 提高低頻詞過濾
+        show_progress=True,
+        initial_alphabet=pre_tokenizers.ByteLevel.alphabet()
+    )
+
+    # 訓練tokenizer
+    print(f"Training tokenizer with data from {data_path}")
+    texts = read_texts_from_jsonl(data_path)
+    tokenizer.train_from_iterator(texts, trainer=trainer, length=os.path.getsize(data_path))
+
+    # 驗證特殊token映射
+    try:
+        assert tokenizer.token_to_id("&lt;unk&gt;") == 0
+        assert tokenizer.token_to_id("&lt;s&gt;") == 1
+        assert tokenizer.token_to_id("&lt;/s&gt;") == 2
+        assert tokenizer.token_to_id("&lt;|im_start|&gt;") == 3
+        assert tokenizer.token_to_id("&lt;|im_end|&gt;") == 4
+    except AssertionError as e:
+        print("Special tokens mapping error:", e)
+        raise
+
+    # 保存tokenizer文件
+    tokenizer.save(os.path.join(save_dir, "tokenizer.json"))
+    
+    # 創建配置文件
+    create_tokenizer_config(save_dir)
+    print(f"Tokenizer saved to {save_dir}")
+
+def eval_tokenizer(tokenizer_path: str) -&gt; None:
+    """評估tokenizer功能"""
+    try:
+        tokenizer = AutoTokenizer.from_pretrained(tokenizer_path)
+    except Exception as e:
+        print(f"Error loading tokenizer: {e}")
+        return
+
+    # 測試基本屬性
+    print("\n=== Tokenizer基本信息 ===")
+    print(f"Vocab size: {len(tokenizer)}")
+    print(f"Special tokens: {tokenizer.all_special_tokens}")
+    print(f"Special token IDs: {tokenizer.all_special_ids}")
+
+    # 測試聊天模板
+    messages = [
+        {"role": "system", "content": "你是一個AI助手。"},
+        {"role": "user", "content": "How are you?"},
+        {"role": "assistant", "content": "I'm fine, thank you. and you?"},
+        {"role": "user", "content": "I'm good too."},
+        {"role": "assistant", "content": "That's great to hear!"},
+    ]
+    
+    print("\n=== 聊天模板測試 ===")
+    prompt = tokenizer.apply_chat_template(
+        messages, 
+        tokenize=False, 
+        # add_generation_prompt=True
+    )
+    print("Generated prompt:\n", prompt, sep="")
+
+    # 測試編碼解碼
+    print("\n=== 編碼解碼測試 ===")
+    encoded = tokenizer(prompt, truncation=True, max_length=256)
+    decoded = tokenizer.decode(encoded["input_ids"], skip_special_tokens=False)
+    print("Decoded text matches original:", decoded == prompt)
+
+    # 測試特殊token處理
+    print("\n=== 特殊token處理 ===")
+    test_text = "&lt;|im_start|&gt;user\nHello&lt;|im_end|&gt;"
+    encoded = tokenizer(test_text).input_ids
+    decoded = tokenizer.decode(encoded)
+    print(f"Original: {test_text}")
+    print(f"Decoded:  {decoded}")
+    print("Special tokens preserved:", decoded == test_text)
+
+def main():
+    # 配置路徑
+    data_path = "your data path"
+    save_dir = "tokenizer_k"
+
+    # 訓練tokenizer
+    train_tokenizer(
+        data_path=data_path,
+        save_dir=save_dir,
+        vocab_size=6144
+    )
+
+    # 評估tokenizer
+    eval_tokenizer(save_dir)
+
+if __name__ == '__main__':
+    main()
+</code></pre>
+<p>訓練完成之後可以可以使用 <code>eval_tokenizer()</code> 測試 Tokenizer 的功能，確保 Tokenizer 正常工作。在這個函數中，我們首先加載訓練好的 Tokenizer，然後測試了 Tokenizer 的基本屬性、聊天模板、編碼解碼等功能。這些測試可以幫助我們驗證 Tokenizer 的正確性，確保它能夠正常工作。正確的輸出為：</p>
+<p>OUT:</p>
+<pre><code>=== Tokenizer基本信息 ===
+Vocab size: 6144
+Special tokens: ['&lt;|im_start|&gt;', '&lt;|im_end|&gt;', '&lt;unk&gt;', '&lt;s&gt;', '&lt;/s&gt;']
+Special token IDs: [3, 4, 0, 1, 2]
+
+=== 聊天模板測試 ===
+Generated prompt:
+&lt;|im_start|&gt;system
+你是一個AI助手。&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+How are you?&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+I'm fine, thank you. and you?&lt;|im_end|&gt;
+&lt;|im_start|&gt;user
+I'm good too.&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+That's great to hear!&lt;|im_end|&gt;
+
+
+=== 編碼解碼測試 ===
+Decoded text matches original: False
+
+=== 特殊token處理 ===
+Original: &lt;|im_start|&gt;user
+Hello&lt;|im_end|&gt;
+Decoded:  &lt;|im_start|&gt; user
+Hello&lt;|im_end|&gt;
+Special tokens preserved: False
+</code></pre>
+<h3 id="533-dataset"><a class="header" href="#533-dataset">5.3.3 Dataset</a></h3>
+<h4 id="pretraindataset"><a class="header" href="#pretraindataset">PretrainDataset</a></h4>
+<p>在將數據送入到模型之前，我們還需要進行一些處理用於將文本數據轉化為模型能夠理解的Token。在這裡我們使用的是Pytorch的Dataset類，用於加載數據集。我們定義了一個<code>PretrainDataset</code>類，用於加載已預處理好的數據集。我們繼承了<code>torch.utils.data.IterableDataset</code>來定義該數據集，這使得我們可以更靈活、高效地處理數據。</p>
+<pre><code class="language-python">from torch.utils.data import Dataset
+
+class PretrainDataset(Dataset):
+    def __init__(self, data_path, tokenizer, max_length=512):
+        super().__init__()
+        self.data_path = data_path
+        self.tokenizer = tokenizer
+        self.max_length = max_length
+        self.padding = 0
+        with open(data_path, 'r', encoding='utf-8') as f:
+            self.data = f.readlines()
+
+    def __len__(self):
+        return len(self.data)
+
+    def __getitem__(self, index: int):
+        sample = json.loads(self.data[index])
+        text = f"{self.tokenizer.bos_token}{sample['text']}"
+        input_id = self.tokenizer(text).data['input_ids'][:self.max_length]
+        text_len = len(input_id)
+        # 沒滿最大長度的剩餘部分
+        padding_len = self.max_length - text_len
+        input_id = input_id + [self.padding] * padding_len
+        # 0表示不計算損失
+        loss_mask = [1] * text_len + [0] * padding_len
+
+        input_id = np.array(input_id)
+        X = np.array(input_id[:-1]).astype(np.int64)
+        Y = np.array(input_id[1:]).astype(np.int64)
+        loss_mask = np.array(loss_mask[1:]).astype(np.int64)
+        return torch.from_numpy(X), torch.from_numpy(Y), torch.from_numpy(loss_mask)
+</code></pre>
+<p>在以上代碼和圖5.3可以看出，<code>Pretrain Dataset</code> 主要是將 <code>text</code> 通過 <code>tokenizer</code> 轉換成 <code>input_id</code>，然後將 <code>input_id</code> 拆分成 <code>X</code> 和 <code>Y</code>，其中 <code>X</code> 為 <code>input_id</code> 的前 n-1 個元素，<code>Y</code> 為 <code>input_id</code> 的後 n-1 <code>個元素。loss_mask</code> 主要是用來標記哪些位置需要計算損失，哪些位置不需要計算損失。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/5-images/pretrain_dataset.png" alt="alt text" width="100%">
+    <p>圖5.3 預訓練損失函數計算</p>
+</div>
+<p>圖中示例展示了當<code>max_length=9</code>時的處理過程：</p>
+<ul>
+<li><strong>輸入序列</strong>：<code>[BOS, T1, T2, T3, T4, T5, T6, T7, EOS]</code></li>
+<li><strong>樣本拆分</strong>：
+<ul>
+<li>X：<code>[BOS, T1, T2, T3, T4, T5, T6, T7]</code> → 模型輸入上下文</li>
+<li>Y：<code>[T1, T2, T3, T4, T5, T6, T7, EOS]</code> → 模型預測目標</li>
+</ul>
+</li>
+<li><strong>損失掩碼</strong>：
+<ul>
+<li>有效位置：<code>[0, 1, 1, 1, 1, 1, 1, 1, 1]</code> → 僅對T1-EOS計算損失</li>
+</ul>
+</li>
+</ul>
+<h4 id="sftdataset"><a class="header" href="#sftdataset">SFTDataset</a></h4>
+<p><code>SFTDataset</code> 其實是一個多輪對話數據集，我們的目標是讓模型學會如何進行多輪對話。在這個階段我們的輸入是上一輪的對話內容，輸出是當前輪的對話內容。</p>
+<pre><code class="language-python">class SFTDataset(Dataset):
+    def __init__(self, data_path, tokenizer, max_length=512):
+        super().__init__()
+        self.data_path = data_path
+        self.tokenizer = tokenizer
+        self.max_length = max_length
+        self.padding = 0
+        with open(data_path, 'r', encoding='utf-8') as f:
+            self.data = f.readlines()
+
+    def __len__(self):
+        return len(self.data)
+
+    def generate_loss_mask(self, input_ids):
+        # 生成 loss mask, 0 表示不計算損失, 1 表示計算損失
+        mask = [0] * len(input_ids)
+        a_sequence = [3, 1074, 537, 500, 203]  # &lt;|im_start|&gt;assistant\n
+        a_length = len(a_sequence)
+        n = len(input_ids)
+        i = 0
+        
+        while i &lt;= n - a_length:
+            # 檢查當前位置是否匹配目標子序列
+            match = True
+            for k in range(a_length):
+                if input_ids[i + k] != a_sequence[k]:
+                    match = False
+                    break
+            if match:
+                # 從子序列結束的位置開始查找第一個4, 4 為 &lt;|im_end|&gt; EOS id
+                j = None
+                for idx in range(i + a_length, n):
+                    if input_ids[idx] == 4:
+                        j = idx
+                        break
+                if j is not None:
+                    start = i + a_length
+                    end = j  # 結束位置設為j（包含4）
+                    # 標記區間為1（包括start到end）
+                    if start &lt;= end:
+                        for pos in range(start, end + 1):
+                            if pos &lt; len(mask):
+                                mask[pos] = 1
+                # 跳過當前子序列，避免重疊匹配
+                i += a_length
+            else:
+                i += 1
+        return mask
+
+    def __getitem__(self, index: int):
+        sample = json.loads(self.data[index])
+        text = self.tokenizer.apply_chat_template(sample, tokenize=False, add_generation_prompt=False)
+        input_id = self.tokenizer(text).data['input_ids'][:self.max_length]
+        text_len = len(input_id)
+        # 沒滿最大長度的剩餘部分
+        padding_len = self.max_length - text_len
+        input_id = input_id + [self.padding] * padding_len
+        # 0表示不計算損失
+        loss_mask = self.generate_loss_mask(input_id)
+
+        input_id = np.array(input_id)
+        X = np.array(input_id[:-1]).astype(np.int64)
+        Y = np.array(input_id[1:]).astype(np.int64)
+        loss_mask = np.array(loss_mask[1:]).astype(np.int64)
+        return torch.from_numpy(X), torch.from_numpy(Y), torch.from_numpy(loss_mask)
+</code></pre>
+<p>在 SFT 階段，這裡使用的是多輪對話數據集，所以就需要區分哪些位置需要計算損失，哪些位置不需要計算損失。在上面的代碼中，我使用了一個 <code>generate_loss_mask</code> 函數來生成 <code>loss_mask</code>。這個函數主要是用來生成 <code>loss_mask</code>，其中 <code>loss_mask</code> 的生成規則是：當遇到 <code>|&lt;im_start|&gt;assistant\n</code> 時，就開始計算損失，直到遇到 <code>|&lt;im_end|&gt;</code> 為止。這樣就可以保證我們的模型在 SFT 階段只計算當前輪的對話內容，如圖5.4所示。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/5-images/sftdataset.png" alt="alt text" width="90%">
+    <p>圖5.4 SFT 損失函數計算</p>
+</div>
+<p>可以看到，其實 SFT Dataset 和 Pretrain Dataset 的 <code>X</code> 和 <code>Y</code> 是一樣的，只是在 SFT Dataset 中我們需要生成一個 <code>loss_mask</code> 來標記哪些位置需要計算損失，哪些位置不需要計算損失。 圖中 <code>Input ids</code> 中的藍色小方格就是AI的回答，所以是需要模型學習的地方。所以在 <code>loss_mask</code> 中，藍色小方格對應的位置是黃色，其他位置是灰色。在代碼 <code>loss_mask</code> 中的 1 對應的位置計算損失，0 對應的位置不計算損失。</p>
+<h3 id="534-預訓練"><a class="header" href="#534-預訓練">5.3.4 預訓練</a></h3>
+<p>在數據預處理完成後，我們就可以開始訓練模型了。我們使用的模型是一個和LLama2結構一樣的 Decoder only Transformer模型，使用Pytorch實現。相關代碼在<code>code/k_model.py</code>文件中。此處不再贅述，源碼中有詳細的中文註釋，且我們在之前的文章中也有詳細的介紹。</p>
+<p>在模型這一部分可以重點看一下生成式模型是如何實現生成token的，可以查看<code>k_model.py</code>文件中的<code>Transforerm</code>類中的<code>generate</code>方法。</p>
+<pre><code class="language-python">@torch.inference_mode()
+    def generate(self, idx, stop_id=None, max_new_tokens=256, temperature=1.0, top_k=None):
+        """
+        給定輸入序列 idx（形狀為 (bz,seq_len) 的長整型張量），通過多次生成新 token 來完成序列。
+        在 model.eval() 模式下運行。效率較低的採樣版本，沒有使用鍵k/v cache。
+        """
+        index = idx.shape[1]
+        for _ in range(max_new_tokens):
+            # 如果序列上下文過長，截斷它到最大長度
+            idx_cond = idx if idx.size(1) &lt;= self.args.max_seq_len else idx[:, -self.args.max_seq_len:]
+            
+            # 前向傳播獲取序列中最後一個位置的 logits
+            logits = self(idx_cond).logits
+            logits = logits[:, -1, :] # 只保留最後一個時間步的輸出
+            
+            if temperature == 0.0:
+                # 選擇最有可能的索引
+                _, idx_next = torch.topk(logits, k=1, dim=-1)
+            else:
+                # 縮放 logits 並應用 softmax
+                logits = logits / temperature
+                if top_k is not None:
+                    v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                    logits[logits &lt; v[:, [-1]]] = -float('Inf')
+                probs = F.softmax(logits, dim=-1)
+                idx_next = torch.multinomial(probs, num_samples=1)
+            
+
+            if idx_next == stop_id:
+                break
+
+            # 將採樣的索引添加到序列中並繼續
+            idx = torch.cat((idx, idx_next), dim=1)
+
+        return idx[:, index:] # 只返回生成的token
+
+</code></pre>
+<p>在 <code>generate</code> 方法中，我們首先獲取序列中最後一個位置的 <code>logits</code>，然後基於這些 <code>logits</code> 生成新的 <code>token</code>。接著，生成的新 <code>token</code> 會被添加到序列中，模型隨後會繼續生成下一個 <code>token</code>。通過這種迭代過程，我們能夠生成完整的文本。</p>
+<p>接下來就是最重要的部分，訓練模型!</p>
+<blockquote>
+<p>注：在使用下面代碼進行模型訓練時，需要指定 <code>--data_path</code> 參數為預處理好的數據集路徑，例如 <code>--data_path seq_monkey_datawhale.jsonl</code>，也需要指定要用哪幾張GPU進行訓練，例如 <code>--gpus 0,1</code>。</p>
+</blockquote>
+<pre><code class="language-python">def get_lr(it, all):
+    """
+    計算當前迭代的學習率，使用餘弦退火調度策略
+    
+    學習率調度策略：
+    1. Warmup階段：學習率從0線性增長到目標學習率
+    2. 餘弦退火階段：學習率按餘弦函數衰減到最小學習率
+    3. 超出訓練步數後：保持最小學習率
+    
+    Args:
+        it (int): 當前迭代步數
+        all (int): 總迭代步數
+        
+    Returns:
+        float: 當前步數對應的學習率
+    """
+    warmup_iters = args.warmup_iters  # 預熱迭代次數
+    lr_decay_iters = all  # 學習率衰減的總迭代次數
+    min_lr = args.learning_rate / 10  # 最小學習率，為初始學習率的1/10
+
+    # Warmup階段：線性增長
+    if it &lt; warmup_iters:
+        return args.learning_rate * it / warmup_iters
+    
+    # 超出訓練步數：保持最小學習率
+    if it &gt; lr_decay_iters:
+        return min_lr
+    
+    # 餘弦退火階段
+    decay_ratio = (it - warmup_iters) / (lr_decay_iters - warmup_iters)
+    assert 0 &lt;= decay_ratio &lt;= 1
+    coeff = 0.5 * (1.0 + math.cos(math.pi * decay_ratio))  # 餘弦係數
+    return min_lr + coeff * (args.learning_rate - min_lr)
+
+def train_epoch(epoch):
+    """
+    訓練一個epoch的函數
+    
+    實現了完整的訓練循環，包括：
+    1. 數據加載和設備轉移
+    2. 動態學習率調整
+    3. 前向傳播和損失計算
+    4. 梯度累積和反向傳播
+    5. 梯度裁剪和優化器更新
+    6. 日誌記錄和模型保存
+    
+    Args:
+        epoch (int): 當前epoch編號
+    """
+    start_time = time.time()  # 記錄開始時間
+    
+    # 遍歷數據加載器中的每個batch
+    for step, (X, Y, loss_mask) in enumerate(train_loader):
+        # 將數據轉移到指定設備（GPU/CPU）
+        X = X.to(args.device)  # 輸入序列
+        Y = Y.to(args.device)  # 目標序列
+        loss_mask = loss_mask.to(args.device)  # 損失掩碼，用於忽略padding token
+
+        # 計算當前步驟的學習率
+        lr = get_lr(epoch * iter_per_epoch + step, args.epochs * iter_per_epoch)
+        # 更新優化器中所有參數組的學習率
+        for param_group in optimizer.param_groups:
+            param_group['lr'] = lr
+
+        # 使用混合精度訓練上下文
+        with ctx:
+            # 前向傳播
+            out = model(X, Y)
+            # 計算損失併除以累積步數（用於梯度累積）
+            loss = out.last_loss / args.accumulation_steps
+            # 將loss_mask展平為一維
+            loss_mask = loss_mask.view(-1)
+            # 應用掩碼計算有效損失（忽略padding位置）
+            loss = torch.sum(loss * loss_mask) / loss_mask.sum()
+
+        # 使用scaler進行混合精度的反向傳播
+        scaler.scale(loss).backward()
+
+        # 每accumulation_steps步執行一次優化器更新
+        if (step + 1) % args.accumulation_steps == 0:
+            # 取消梯度縮放，準備梯度裁剪
+            scaler.unscale_(optimizer)
+            # 梯度裁剪，防止梯度爆炸
+            torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
+
+            # 執行優化器步驟
+            scaler.step(optimizer)
+            # 更新scaler的縮放因子
+            scaler.update()
+
+            # 清零梯度，set_to_none=True可以節省內存
+            optimizer.zero_grad(set_to_none=True)
+
+        # 每log_interval步記錄一次日誌
+        if step % args.log_interval == 0:
+            spend_time = time.time() - start_time
+            # 打印訓練進度信息
+            Logger(
+                'Epoch:[{}/{}]({}/{}) loss:{:.3f} lr:{:.7f} epoch_Time:{}min;'.format(
+                    epoch + 1,
+                    args.epochs,
+                    step,
+                    iter_per_epoch,
+                    loss.item() * args.accumulation_steps,  # 恢復真實的loss值
+                    optimizer.param_groups[-1]['lr'],
+                    spend_time / (step + 1) * iter_per_epoch // 60 - spend_time // 60))
+            
+            # 如果啟用SwanLab，記錄訓練指標
+            if args.use_swanlab:
+                swanlab.log({
+                    "loss": loss.item() * args.accumulation_steps,
+                    "lr": optimizer.param_groups[-1]['lr']
+                })
+
+        # 每save_interval步保存一次模型
+        if (step + 1) % args.save_interval == 0:
+            model.eval()  # 切換到評估模式
+            # 構建檢查點文件名
+            ckp = f'{args.save_dir}/pretrain_{lm_config.dim}_{lm_config.n_layers}_{lm_config.vocab_size}.pth'
+
+            # 處理多卡保存：如果是DataParallel模型，需要訪問.module屬性
+            state_dict = model.module.state_dict() if isinstance(model, torch.nn.DataParallel) else model.state_dict()
+            torch.save(state_dict, ckp)
+            model.train()  # 切換回訓練模式
+        
+        # 每20000步保存一個帶步數標記的檢查點
+        if (step + 1) % 20000 == 0:
+            model.eval()
+            # 構建帶步數的檢查點文件名
+            ckp = f'{args.save_dir}/pretrain_{lm_config.dim}_{lm_config.n_layers}_{lm_config.vocab_size}_step{step+1}.pth'
+
+            # 保存模型狀態字典
+            state_dict = model.module.state_dict() if isinstance(model, torch.nn.DataParallel) else model.state_dict()
+            torch.save(state_dict, ckp)
+            model.train()
+
+
+def init_model():
+    """
+    初始化模型和分詞器
+    
+    功能包括：
+    1. 加載預訓練的分詞器
+    2. 創建Transformer模型
+    3. 設置多GPU並行訓練（如果可用）
+    4. 將模型移動到指定設備
+    5. 統計並打印模型參數量
+    
+    Returns:
+        tuple: (model, tokenizer) 初始化後的模型和分詞器
+    """
+    def count_parameters(model):
+        """
+        統計模型中可訓練參數的數量
+        
+        Args:
+            model: PyTorch模型
+            
+        Returns:
+            int: 可訓練參數總數
+        """
+        return sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+    # 從本地路徑加載預訓練的分詞器
+    tokenizer = AutoTokenizer.from_pretrained('./tokenizer_k/')
+
+    # 根據配置創建Transformer模型
+    model = Transformer(lm_config)
+    
+    # 多卡初始化：檢查可用GPU數量並設置DataParallel
+    num_gpus = torch.cuda.device_count()
+    if num_gpus &gt; 1:
+        Logger(f"Using {num_gpus} GPUs with DataParallel!")
+        # 使用DataParallel包裝模型以支持多GPU訓練
+        model = torch.nn.DataParallel(model)
+    
+    # 將模型移動到指定設備（GPU或CPU）
+    model = model.to(args.device)
+    
+    # 計算並打印模型參數量（以百萬為單位）
+    Logger(f'LLM總參數量：{count_parameters(model) / 1e6:.3f} 百萬')
+    return model, tokenizer
+
+
+if __name__ == "__main__":
+    # ==================== 命令行參數解析 ====================
+    parser = argparse.ArgumentParser(description="Tiny-LLM Pretraining")
+    
+    # 基礎訓練參數
+    parser.add_argument("--out_dir", type=str, default="base_model_215M", help="模型輸出目錄")
+    parser.add_argument("--epochs", type=int, default=1, help="訓練輪數")
+    parser.add_argument("--batch_size", type=int, default=64, help="批次大小")
+    parser.add_argument("--learning_rate", type=float, default=2e-4, help="學習率")
+    parser.add_argument("--device", type=str, default="cuda:0" if torch.cuda.is_available() else "cpu", help="訓練設備")
+    parser.add_argument("--dtype", type=str, default="bfloat16", help="數據類型")
+    
+    # 實驗跟蹤和數據加載參數
+    parser.add_argument("--use_swanlab", action="store_true", help="是否使用SwanLab進行實驗跟蹤")
+    parser.add_argument("--num_workers", type=int, default=8, help="數據加載的工作進程數")
+    parser.add_argument("--data_path", type=str, default="./seq_monkey_datawhale.jsonl", help="訓練數據路徑")
+    
+    # 訓練優化參數
+    parser.add_argument("--accumulation_steps", type=int, default=8, help="梯度累積步數")
+    parser.add_argument("--grad_clip", type=float, default=1.0, help="梯度裁剪閾值")
+    parser.add_argument("--warmup_iters", type=int, default=0, help="學習率預熱迭代次數")
+    
+    # 日誌和保存參數
+    parser.add_argument("--log_interval", type=int, default=100, help="日誌記錄間隔")
+    parser.add_argument("--save_interval", type=int, default=1000, help="模型保存間隔")
+    
+    # 多GPU訓練參數
+    parser.add_argument("--gpus", type=str, default='0,1,2,3,4,5,6,7', help="使用的GPU ID，用逗號分隔 (例如: '0,1,2')")
+
+    args = parser.parse_args()
+
+    # ==================== GPU環境設置 ====================
+    # 設置可見的GPU設備
+    if args.gpus is not None:
+        os.environ["CUDA_VISIBLE_DEVICES"] = args.gpus
+        # 自動設置主設備為第一個可用GPU
+        if torch.cuda.is_available():
+            args.device = "cuda:0"
+        else:
+            args.device = "cpu"
+
+    # ==================== 實驗跟蹤初始化 ====================
+    if args.use_swanlab:
+        # 注意：使用前需要先登錄 swanlab.login(api_key='your key')
+        run = swanlab.init(
+            project="Happy-LLM",  # 項目名稱
+            experiment_name="Pretrain-215M",  # 實驗名稱
+            config=args,  # 保存所有超參數
+        )
+
+    # ==================== 模型配置 ====================
+    # 定義語言模型的配置參數
+    lm_config = ModelConfig(
+        dim=1024,      # 模型維度
+        n_layers=18,   # Transformer層數
+    )
+
+    # ==================== 訓練環境設置 ====================
+    max_seq_len = lm_config.max_seq_len  # 最大序列長度
+    args.save_dir = os.path.join(args.out_dir)  # 模型保存目錄
+    
+    # 創建必要的目錄
+    os.makedirs(args.out_dir, exist_ok=True)
+    
+    # 設置隨機種子以確保結果可復現
+    torch.manual_seed(42)
+    
+    # 確定設備類型（用於選擇合適的上下文管理器）
+    device_type = "cuda" if "cuda" in args.device else "cpu"
+
+    # 設置混合精度訓練的上下文管理器
+    # CPU訓練時使用nullcontext，GPU訓練時使用autocast
+    ctx = nullcontext() if device_type == "cpu" else torch.cuda.amp.autocast()
+
+    # ==================== 模型和數據初始化 ====================
+    # 初始化模型和分詞器
+    model, tokenizer = init_model()
+    
+    # 創建訓練數據集
+    train_ds = PretrainDataset(args.data_path, tokenizer, max_length=max_seq_len)
+    
+    # 創建數據加載器
+    train_loader = DataLoader(
+        train_ds,
+        batch_size=args.batch_size,  # 批次大小
+        pin_memory=True,             # 將數據加載到固定內存中，加速GPU傳輸
+        drop_last=False,             # 不丟棄最後一個不完整的批次
+        shuffle=True,                # 隨機打亂數據
+        num_workers=args.num_workers # 數據加載的並行工作進程數
+    )
+
+    # ==================== 優化器和訓練組件初始化 ====================
+    # 初始化混合精度訓練的梯度縮放器
+    # 只有在使用float16或bfloat16時才啟用
+    scaler = torch.cuda.amp.GradScaler(enabled=(args.dtype in ['float16', 'bfloat16']))
+    
+    # 初始化Adam優化器
+    optimizer = optim.Adam(model.parameters(), lr=args.learning_rate)
+
+    # ==================== 開始訓練 ====================
+    # 計算每個epoch的迭代次數
+    iter_per_epoch = len(train_loader)
+    
+    # 開始訓練循環
+    for epoch in range(args.epochs):
+        train_epoch(epoch)
+</code></pre>
+<h3 id="535-sft-訓練"><a class="header" href="#535-sft-訓練">5.3.5 SFT 訓練</a></h3>
+<p>SFT 訓練和預訓練的代碼基本一樣，只是導入的 Dataset 不一樣。在這裡我們使用的是 SFTDataset，用於多輪對話的訓練。</p>
+<pre><code class="language-python">import os
+import platform
+import argparse
+import time
+import warnings
+import math
+import pandas as pd
+import torch
+from torch import optim
+from torch.utils.data import DataLoader
+from contextlib import nullcontext
+
+from transformers import AutoTokenizer
+
+from k_model import ModelConfig, Transformer
+from dataset import SFTDataset
+
+import swanlab
+
+# 忽略警告
+warnings.filterwarnings('ignore')
+
+
+def Logger(content):
+    """日誌記錄器"""
+    print(content)
+
+def get_lr(it, all):
+    """獲取學習率"""
+    # 1) linear warmup for warmup_iters steps
+    # 1) 預熱迭代的線性預熱
+    warmup_iters = args.warmup_iters
+    lr_decay_iters = all
+    min_lr = args.learning_rate / 10
+
+    if it &lt; warmup_iters:
+        return args.learning_rate * it / warmup_iters
+    
+    # 2) if it &gt; lr_decay_iters, return min learning rate
+    # 2) 如果迭代次數超過學習率衰減迭代次數，則返回最小學習率
+    if it &gt; lr_decay_iters:
+        return min_lr
+    
+    # 3) in between, use cosine decay down to min learning rate
+    # 3) 在兩者之間，使用餘弦衰減至最小學習率
+    decay_ratio = (it - warmup_iters) / (lr_decay_iters - warmup_iters)
+    assert 0 &lt;= decay_ratio &lt;= 1
+    coeff = 0.5 * (1.0 + math.cos(math.pi * decay_ratio))
+    return min_lr + coeff * (args.learning_rate - min_lr)
+
+def train_epoch(epoch):
+    """訓練一個epoch"""
+    start_time = time.time()
+    for step, (X, Y, loss_mask) in enumerate(train_loader):
+        X = X.to(args.device)
+        Y = Y.to(args.device)
+        loss_mask = loss_mask.to(args.device)
+
+        # 獲取學習率並更新優化器
+        lr = get_lr(epoch * iter_per_epoch + step, args.epochs * iter_per_epoch)
+        for param_group in optimizer.param_groups:
+            param_group['lr'] = lr
+
+        # 前向傳播
+        with ctx:
+            out = model(X, Y)
+            loss = out.last_loss / args.accumulation_steps
+            loss_mask = loss_mask.view(-1)
+            loss = torch.sum(loss * loss_mask) / loss_mask.sum()
+
+        # 反向傳播
+        scaler.scale(loss).backward()
+
+        # 更新權重
+        if (step + 1) % args.accumulation_steps == 0:
+            scaler.unscale_(optimizer)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
+
+            scaler.step(optimizer)
+            scaler.update()
+
+            optimizer.zero_grad(set_to_none=True)
+
+        # 打印日誌
+        if step % args.log_interval == 0:
+            spend_time = time.time() - start_time
+            Logger(
+                'Epoch:[{}/{}]({}/{}) loss:{:.3f} lr:{:.7f} epoch_Time:{}min:'.format(
+                    epoch + 1,
+                    args.epochs,
+                    step,
+                    iter_per_epoch,
+                    loss.item() * args.accumulation_steps,
+                    optimizer.param_groups[-1]['lr'],
+                    spend_time / (step + 1) * iter_per_epoch // 60 - spend_time // 60))
+            if args.use_swanlab:
+                swanlab.log({
+                    "loss": loss.item() * args.accumulation_steps,
+                    "lr": optimizer.param_groups[-1]['lr']
+                })
+
+        # 保存模型
+        if (step + 1) % args.save_interval == 0:
+            model.eval()
+            ckp = f'{args.save_dir}/sft_dim{lm_config.dim}_layers{lm_config.n_layers}_vocab_size{lm_config.vocab_size}.pth'
+
+            # 處理多卡保存
+            state_dict = model.module.state_dict() if isinstance(model, torch.nn.DataParallel) else model.state_dict()
+            torch.save(state_dict, ckp)
+            model.train()
+        
+        # 定期保存模型
+        if (step + 1) % 20000 == 0:
+            model.eval()
+            ckp = f'{args.save_dir}/sft_dim{lm_config.dim}_layers{lm_config.n_layers}_vocab_size{lm_config.vocab_size}_step{step+1}.pth'
+
+            state_dict = model.module.state_dict() if isinstance(model, torch.nn.DataParallel) else model.state_dict()
+            torch.save(state_dict, ckp)
+            model.train()
+
+
+def init_model():
+    """初始化模型"""
+    def count_parameters(model):
+        """計算模型參數量"""
+        return sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+    # 加載分詞器
+    tokenizer = AutoTokenizer.from_pretrained('./tokenizer_k/')
+
+    # 初始化模型
+    model = Transformer(lm_config)
+
+    # 加載預訓練權重
+    ckp = './base_model_215M/pretrain_1024_18_6144.pth'
+    state_dict = torch.load(ckp, map_location=args.device)
+    unwanted_prefix = '_orig_mod.'
+    for k, v in list(state_dict.items()):
+        if k.startswith(unwanted_prefix):
+            state_dict[k[len(unwanted_prefix):]] = state_dict.pop(k)
+    model.load_state_dict(state_dict, strict=False)
+    
+    # 多卡初始化
+    num_gpus = torch.cuda.device_count()
+    if num_gpus &gt; 1:
+        Logger(f"Using {num_gpus} GPUs with DataParallel!")
+        model = torch.nn.DataParallel(model)
+    
+    model = model.to(args.device)
+    Logger(f'LLM總參數量：{count_parameters(model) / 1e6:.3f} 百萬')
+    return model, tokenizer
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Tiny-LLM Pretraining")
+    parser.add_argument("--out_dir", type=str, default="sft_model_215M", help="輸出目錄")
+    parser.add_argument("--epochs", type=int, default=1, help="訓練輪數")
+    parser.add_argument("--batch_size", type=int, default=64, help="批處理大小")
+    parser.add_argument("--learning_rate", type=float, default=2e-4, help="學習率")
+    parser.add_argument("--device", type=str, default="cuda:0" if torch.cuda.is_available() else "cpu", help="使用的設備")
+    parser.add_argument("--dtype", type=str, default="bfloat16", help="數據類型")
+    parser.add_argument("--use_swanlab", action="store_true", help="是否使用SwanLab進行實驗跟蹤")
+    parser.add_argument("--num_workers", type=int, default=8, help="數據加載的工作進程數")
+    parser.add_argument("--data_path", type=str, default="./BelleGroup_sft.jsonl", help="訓練數據路徑")
+    parser.add_argument("--accumulation_steps", type=int, default=8, help="梯度累積步數")
+    parser.add_argument("--grad_clip", type=float, default=1.0, help="梯度裁剪閾值")
+    parser.add_argument("--warmup_iters", type=int, default=0, help="預熱迭代次數")
+    parser.add_argument("--log_interval", type=int, default=100, help="日誌記錄間隔")
+    parser.add_argument("--save_interval", type=int, default=1000, help="模型保存間隔")
+    # 添加多卡參數
+    parser.add_argument("--gpus", type=str, default='0,1,2,3,4,5,6,7', help="逗號分隔的GPU ID (例如 '0,1,2')")
+
+    args = parser.parse_args()
+
+    # 設置可見GPU
+    if args.gpus is not None:
+        os.environ["CUDA_VISIBLE_DEVICES"] = args.gpus
+        # 自動設置主設備為第一個GPU
+        if torch.cuda.is_available():
+            args.device = "cuda:0"
+        else:
+            args.device = "cpu"
+
+    # 初始化swanlab
+    if args.use_swanlab:
+        run = swanlab.init(
+            project="Happy-LLM",
+            experiment_name="SFT-215M",
+            config=args,
+        )
+
+    # 模型配置
+    lm_config = ModelConfig(
+        dim=1024,
+        n_layers=18,
+    )
+    max_seq_len = lm_config.max_seq_len
+    args.save_dir = os.path.join(args.out_dir)
+    os.makedirs(args.out_dir, exist_ok=True)
+    torch.manual_seed(42)
+    device_type = "cuda" if "cuda" in args.device else "cpu"
+
+    # 上下文管理器
+    ctx = nullcontext() if device_type == "cpu" else torch.cuda.amp.autocast()
+
+    # 初始化模型和分詞器
+    model, tokenizer = init_model()
+    
+    # 創建數據集和數據加載器
+    train_ds = SFTDataset(args.data_path, tokenizer, max_length=max_seq_len)
+    train_loader = DataLoader(
+        train_ds,
+        batch_size=args.batch_size,
+        pin_memory=True,
+        drop_last=False,
+        shuffle=True,
+        num_workers=args.num_workers
+    )
+
+    # 縮放器和優化器
+    scaler = torch.cuda.amp.GradScaler(enabled=(args.dtype in ['float16', 'bfloat16']))
+    optimizer = optim.AdamW(model.parameters(), lr=args.learning_rate)
+
+    # 開始訓練
+    iter_per_epoch = len(train_loader)
+    for epoch in range(args.epochs):
+        train_epoch(epoch)
+</code></pre>
+<h3 id="536-使用模型生成文本"><a class="header" href="#536-使用模型生成文本">5.3.6 使用模型生成文本</a></h3>
+<p>在模型訓練完成後，會在<code>output</code>目錄下生成模型文件，這個文件就是我們訓練好的模型。我們可以使用以下命令生成文本。</p>
+<pre><code class="language-bash">python model_sample.py
+</code></pre>
+<p>我們來看下<code>model_sample.py</code>文件中的代碼，這個文件中定義了一個<code>TextGenerator</code>類，用於生成文本。</p>
+<pre><code class="language-python">import os
+import pickle
+from contextlib import nullcontext
+import torch
+from k_model import ModelConfig, Transformer
+from transformers import AutoTokenizer, AutoModelForCausalLM
+import argparse
+
+class TextGenerator:
+    def __init__(self, 
+                 checkpoint='./base_model_215M/pretrain_1024_18_6144.pth',  # 模型檢查點路徑
+                 tokenizer_model_path='./tokenizer_k/',  # 分詞器模型路徑
+                 seed=42,  # 隨機種子，確保可重複性
+                 device=None,  # 設備，優先使用 CUDA，如果沒有可用的 CUDA，則使用 CPU
+                 dtype="bfloat16"):  # 數據類型，默認為 float32，可以選擇 float16 或 bfloat16
+        """
+        初始化 TextGenerator 類，加載模型、設置設備和分詞器等。
+        """
+        # 模型加載配置
+        self.checkpoint = checkpoint  # 保存的模型檢查點路徑
+        self.tokenizer_model_path = tokenizer_model_path  # 分詞器模型文件路徑
+        self.seed = seed  # 隨機數種子，用於生成的可重複性
+        self.device = device or ('cuda:0' if torch.cuda.is_available() else 'cpu')  # 根據硬件條件選擇設備
+        self.dtype = dtype  # 模型的浮點數類型
+        self.device_type = 'cuda' if 'cuda' in self.device else 'cpu'  # 判斷當前設備是否為 CUDA
+        
+        # 設置隨機種子，確保生成的可重複性
+        torch.manual_seed(seed)  # 設置 CPU 隨機種子
+        torch.cuda.manual_seed(seed)  # 設置 CUDA 隨機種子
+        torch.backends.cuda.matmul.allow_tf32 = True  # 允許 CUDA 使用 TF32 精度進行矩陣乘法運算
+        torch.backends.cudnn.allow_tf32 = True  # 允許 cuDNN 使用 TF32 精度加速
+        
+        # 根據 dtype 選擇適當的自動混合精度上下文
+        ptdtype = {'float32': torch.float32, 'bfloat16': torch.bfloat16, 'float16': torch.float16}[self.dtype]
+        self.ctx = nullcontext() if self.device_type == 'cpu' else torch.amp.autocast(device_type=self.device_type, dtype=ptdtype)
+        
+        # 加載模型檢查點文件
+        checkpoint_dict = torch.load(self.checkpoint, map_location=self.device)  # 加載模型參數 # 初始化模型參數
+        self.model = Transformer(ModelConfig(dim=1024, n_layers=18))  # 實例化 Transformer 模型
+        sunwanted_prefix = '_orig_mod.'
+        for k, v in list(checkpoint_dict.items()):
+            if k.startswith(sunwanted_prefix):
+                checkpoint_dict[k[len(sunwanted_prefix):]] = checkpoint_dict.pop(k)
+        self.model.load_state_dict(checkpoint_dict, strict=False)
+        
+        # 計算模型參數量
+        num_params = sum(p.numel() for p in self.model.parameters() if p.requires_grad)
+        print(f"Model has {num_params / 1e6:.3f} M parameters.")
+        # 設置模型為評估模式（evaluation mode），防止訓練模式下的 dropout 等操作影響結果
+        self.model.eval()
+        # 將模型放置到正確的設備上（GPU 或 CPU）
+        self.model.to(self.device)
+        # 初始化分詞器
+        self.tokenizer = AutoTokenizer.from_pretrained(self.tokenizer_model_path)  # 根據指定的路徑加載分詞器
+
+    def chat_template(self, prompt):
+        message = [
+            {"role": "system", "content": "你是一個AI助手，你的名字叫小明。"},
+            {"role": "user", "content": prompt}
+        ]
+        return self.tokenizer.apply_chat_template(message, tokenize=False, add_generation_prompt=True)
+
+    def sft_sample(self, 
+               start="Hello!",  # 生成文本的起始提示詞，可以是任意字符串
+               num_samples=3,  # 生成樣本的數量，默認生成 3 個樣本
+               max_new_tokens=256,  # 每個樣本生成的最大 token 數，默認最多生成 256 個 token
+               temperature=0.7,  # 控制生成的隨機性，1.0 為標準，值越大越隨機
+               top_k=300):  # 保留概率最高的 top_k 個 token，限制生成時的選擇範圍
+        """
+        根據給定的起始文本生成樣本。
+        
+        :param start: 生成文本的起始提示詞
+        :param num_samples: 要生成的文本樣本數
+        :param max_new_tokens: 每個樣本生成的最大 token 數
+        :param temperature: 控制生成的隨機性，值越小生成越確定，值越大生成越隨機
+        :param top_k: 限制生成時選擇的 token 範圍
+        :return: 生成的文本樣本列表
+        """
+        start = self.chat_template(start)
+        # 將起始文本編碼為 token id 序列
+        start_ids = self.tokenizer(start).data['input_ids']
+        # print('start_ids:', start_ids)
+        x = (torch.tensor(start_ids, dtype=torch.long, device=self.device)[None, ...])  # 將編碼後的 token id 轉為 PyTorch 張量
+        generated_texts = []  # 用於保存生成的文本樣本
+        with torch.no_grad():  # 禁用梯度計算，提升效率
+            with self.ctx:  # 進入自動混合精度的上下文（如果是 GPU 並使用 float16 時）
+                for k in range(num_samples):  # 循環生成指定數量的樣本
+                    y = self.model.generate(x, self.tokenizer.eos_token_id, max_new_tokens, temperature=temperature, top_k=top_k)  # 生成文本
+                    generated_texts.append(self.tokenizer.decode(y[0].tolist()))  # 解碼生成的 token 序列為可讀文本
+        return generated_texts  # 返回生成的文本樣本
+
+
+    def pretrain_sample(self, 
+               start="Hello!",  # 生成文本的起始提示詞，可以是任意字符串
+               num_samples=3,  # 生成樣本的數量，默認生成 3 個樣本
+               max_new_tokens=256,  # 每個樣本生成的最大 token 數，默認最多生成 256 個 token
+               temperature=0.7,  # 控制生成的隨機性，1.0 為標準，值越大越隨機
+               top_k=300):  # 保留概率最高的 top_k 個 token，限制生成時的選擇範圍
+        """
+        根據給定的起始文本生成樣本。
+        
+        :param start: 生成文本的起始提示詞
+        :param num_samples: 要生成的文本樣本數
+        :param max_new_tokens: 每個樣本生成的最大 token 數
+        :param temperature: 控制生成的隨機性，值越小生成越確定，值越大生成越隨機
+        :param top_k: 限制生成時選擇的 token 範圍
+        :return: 生成的文本樣本列表
+        """
+        # 如果 start 是以 'FILE:' 開頭，表示從文件中讀取起始文本
+        if start.startswith('FILE:'):
+            with open(start[5:], 'r', encoding='utf-8') as f:
+                start = f.read()  # 讀取文件內容作為起始文本
+        
+        # 將起始文本編碼為 token id 序列
+        start_ids = self.tokenizer(start).data['input_ids']
+        # print('start_ids:', start_ids)
+        x = (torch.tensor(start_ids, dtype=torch.long, device=self.device)[None, ...])  # 將編碼後的 token id 轉為 PyTorch 張量
+        # print(x.shape)
+        generated_texts = []  # 用於保存生成的文本樣本
+        with torch.no_grad():  # 禁用梯度計算，提升效率
+            with self.ctx:  # 進入自動混合精度的上下文（如果是 GPU 並使用 float16 時）
+                for k in range(num_samples):  # 循環生成指定數量的樣本
+                    y = self.model.generate(x, max_new_tokens=max_new_tokens, temperature=temperature, top_k=top_k)  # 生成文本
+                    generated_texts.append(self.tokenizer.decode(y[0].tolist()))  # 解碼生成的 token 序列為可讀文本
+        
+        return generated_texts  # 返回生成的文本樣本
+    
+if __name__ == "__main__":
+    print("------------------- Pretrain Sample ------------------- \n")
+
+    pretrain_prompt_datas = [
+        '&lt;|im_start|&gt;北京大學是',
+        '&lt;|im_start|&gt;中國礦業大學（北京）地球科學與測繪工程學院',
+    ]
+
+    generator = TextGenerator(checkpoint='./base_model_215M/pretrain_1024_18_6144.pth')  # 初始化生成器
+    for i in range(len(pretrain_prompt_datas)):
+        samples = generator.pretrain_sample(start=pretrain_prompt_datas[i], num_samples=1, max_new_tokens=120, temperature=0.75)
+        print(f"\nSample {i+1}:\n{pretrain_prompt_datas[i]}{samples[0]}\n{'-'*20}")  # 打印生成的樣本並用分隔線分割
+
+    print("\n ------------------- SFT Sample ------------------- \n")
+
+    sft_prompt_datas = [
+        '你好呀',
+        "中國的首都是哪裡？",
+        "1+12等於多少？",
+        "你是誰？"
+    ]
+    generator = TextGenerator(checkpoint='./sft_model_215M/sft_dim1024_layers18_vocab_size6144.pth')  # 初始化生成器
+    for i in range(len(sft_prompt_datas)):
+        samples = generator.sft_sample(start=sft_prompt_datas[i], num_samples=1, max_new_tokens=128, temperature=0.6)
+        print(f"\nSample {i+1}:\nQuestion: {sft_prompt_datas[i]} \nAI answer: {samples[0]}\n{'-'*20}")  # 打印生成的樣本並用分隔線分割
+
+</code></pre>
+<p>最後我們來看一下模型輸出的結果：</p>
+<pre><code>------------------- SFT Sample ------------------- 
+
+Model has 215.127 M parameters.
+
+Sample 1:
+Question: 你好呀 
+AI answer: 你好!有什麼我可以幫你的嗎?
+--------------------
+
+Sample 2:
+Question: 中國的首都是哪裡？ 
+AI answer: 中國的首都是北京。
+--------------------
+
+Sample 3:
+Question: 1+1等於多少？ 
+AI answer: 1+1等於2。
+--------------------
+------------------- Pretrain Sample ------------------- 
+
+Model has 215.127 M parameters.
+
+Sample 1:
+&lt;|im_start|&gt;北京大學是中國最早建立的研究型大學之一,是我國最早設置研究生院的高校之一,是第一、二國教育委員會師資培訓基地;北京大學是第一、二所國立大學,其校名與北京大學相同。
+北京大學錄取標準:本科三批1萬元,本科一批1萬元,本科一批2000元,專科一批2000元,高中起點:非本科一批
+--------------------
+
+Sample 2:
+&lt;|im_start|&gt;中國礦業大學（北京）地球科學與測繪工程學院副教授黃河流域地質學科帶頭人古建平教授為大家介紹世界地質變化的概念及工作經驗。
+古建平教授介紹了最近幾年的植物學和地質學的基本概念,尤其是樹都黃河、松濤、暗河等都有地質學工作者的身影,其中樹都黃河以分佈面積最大,是樹都黃河中華砂岩公園的主景區。
+黃河內蒙古
+--------------------
+</code></pre>
+<p>到這裡，我們的模型就訓練完成了，恭喜你訓練了一個屬於你自己的大模型。</p>
+<blockquote>
+<p>大家在訓練的時候可以將 batch 調的低一些，這樣可以減少顯存的佔用，避免顯存不足的問題。當然這樣會增加訓練時間，可以根據自己的顯卡顯存大小來調整 batch 的大小。實測 Pretrain batch 為 4 的情況下只需要 7G 顯存，訓練時長預計 533 小時。作者是在 8卡4090 上進行訓練的，預訓練一共耗時 46 小時，SFT 階段在 BelleGroup 350萬條中文指令訓練 24 小時。</p>
+</blockquote>
+<p>作者也在魔搭平臺上傳了本章節訓來的模型，如果大家的設備不足以訓練大模型，大家也可以在魔搭平臺下載模型進行調試和模型體驗。模型下載地址如下：</p>
+<blockquote>
+<p><em>ModelScope 模型下載地址：<a href="https://www.modelscope.cn/collections/Happy-LLM-e98b91b10b684a">🤖 ModelScope</a></em><br />
+<em>ModelScope 創空間體驗地址：<a href="https://www.modelscope.cn/studios/kmno4zx/happy_llm_215M_sft">🤖 創空間</a></em></p>
+</blockquote>
+<p><strong>參考資料</strong></p>
+<p>[1] Andrej Karpathy. (2023). <em>llama2.c: Fullstack Llama 2 LLM solution in pure C</em>. GitHub repository. https://github.com/karpathy/llama2.c</p>
+<p>[2] Andrej Karpathy. (2023). <em>llm.c: GPT-2/GPT-3 pretraining in C/CUDA</em>. GitHub repository. https://github.com/karpathy/llm.c</p>
+<p>[3] Hugging Face. (2023). <em>Tokenizers documentation</em>. https://huggingface.co/docs/tokenizers/index</p>
+<p>[4] Skywork Team. (2023). <em>SkyPile-150B: A large-scale bilingual dataset</em>. Hugging Face dataset. https://huggingface.co/datasets/Skywork/SkyPile-150B</p>
+<p>[5] BelleGroup. (2022). <em>train_3.5M_CN: Chinese dialogue dataset</em>. Hugging Face dataset. https://huggingface.co/datasets/BelleGroup/train_3.5M_CN</p>
+<p>[6] Jingyao Gong. (2023). <em>minimind: Minimalist LLM implementation</em>. GitHub repository. https://github.com/jingyaogong/minimind</p>
+<p>[7] Mobvoi. (2023). <em>seq-monkey-data: Llama2 training/inference data</em>. GitHub repository. https://github.com/mobvoi/seq-monkey-data</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../chapter4/第四章 大语言模型.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../chapter6/第六章 大模型训练流程实践.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../chapter4/第四章 大语言模型.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../chapter6/第六章 大模型训练流程实践.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

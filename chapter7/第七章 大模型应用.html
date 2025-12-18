@@ -1,0 +1,950 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第七章 大模型應用 - Happy-LLM</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="../highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="../tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Happy-LLM</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/datawhalechina/happy-llm" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="大模型應用"><a class="header" href="#大模型應用">大模型應用</a></h1>
+<p>在前面的章節中，我們系統地介紹了大模型的基礎知識、訓練方法和微調技術。本章將重點探討大模型在實際應用中的關鍵技術和框架，涵蓋大模型評測、RAG（檢索增強生成）以及Agent（智能體）等核心內容，幫助讀者深入理解大模型的實際應用場景和實現方法。</p>
+<h2 id="71-llm-的評測"><a class="header" href="#71-llm-的評測">7.1 LLM 的評測</a></h2>
+<p>近年來，隨著人工智能領域的迅猛發展，大規模預訓練語言模型（簡稱大模型）成為了推動技術進步的核心力量。這些大模型在自然語言處理等任務中展現出了令人驚歎的能力。然而，要準確衡量一個大模型的性能，必須依靠科學而合理的評測。</p>
+<p>什麼是大模型評測？大模型評測就是通過各種標準化的方法和數據集，對大模型在不同任務上的表現進行量化和比較。這些評測不僅包括模型在特定任務上的準確性，還涉及模型的泛化能力、推理速度、資源消耗等多個方面。通過評測，我們能夠更全面地瞭解大模型的實際表現，以及它們在現實世界中的應用潛力。</p>
+<p>大模型的開發成本高昂，涉及大量的計算資源和數據，因此評測對於確保模型的實際價值至關重要。首先，評測能夠揭示模型在各種任務中的表現，幫助研究人員和企業判斷模型的適用性和可靠性。其次，評測可以暴露模型的潛在弱點，例如偏見、魯棒性問題等，從而為進一步優化和改進提供依據。此外，公平、公開的評測還為學術界和工業界提供了一個共同的標準，促進了技術的交流與進步。</p>
+<h3 id="711-llm-的評測數據集"><a class="header" href="#711-llm-的評測數據集">7.1.1 LLM 的評測數據集</a></h3>
+<p>在大模型的評測過程中，使用標準化的評測集至關重要。目前，主流的大模型評測集主要從以下幾個方面進行評估，每個評測集都有其獨特的用途和典型應用場景：</p>
+<ol>
+<li>
+<p><strong>通用評測集</strong>：</p>
+<ul>
+<li><strong>MMLU（Massive Multitask Language Understanding）</strong>：MMLU評測模型在多種任務中的理解能力，包括各類學科和知識領域。具體包含了歷史、數學、物理、生物、法律等任務類型，全面考察模型在不同學科的知識儲備和語言理解能力。</li>
+</ul>
+</li>
+<li>
+<p><strong>工具使用評測集</strong>：</p>
+<ul>
+<li><strong>BFCL V2</strong>：用於評測模型在複雜工具使用任務中的表現，特別是在執行多步驟操作時的正確性和效率。這些任務通常涉及與數據庫交互或執行特定指令，以模擬實際工具使用場景。</li>
+</ul>
+</li>
+<li>
+<p><strong>數學評測集</strong>：</p>
+<ul>
+<li><strong>GSM8K</strong>：GSM8K是一個包含小學數學問題的數據集，用於測試模型的數學推理和邏輯分析能力。具體任務包括算術運算、簡單方程求解、數字推理等。GSM8K中的問題雖然看似簡單，但模型需要理解問題語義並進行正確的數學運算，體現了邏輯推理和語言理解的雙重挑戰。</li>
+<li><strong>MATH</strong>：MATH數據集用於測試模型在更復雜的數學問題上的表現，包括代數和幾何。</li>
+</ul>
+</li>
+<li>
+<p><strong>推理評測集</strong>：</p>
+<ul>
+<li><strong>ARC Challenge</strong>：ARC Challenge評測模型在科學推理任務中的表現，尤其是常識性和科學性問題的解答，典型應用場景包括科學考試題解答和百科問答系統的開發。</li>
+<li><strong>GPQA</strong>：用於評測模型在零樣本條件下對開放性問題的回答能力，通常應用於客服聊天機器人和知識問答系統中，幫助模型在缺乏特定領域數據的情況下給出合理的回答。</li>
+<li><strong>HellaSwag</strong>：評測模型在複雜語境下選擇最符合邏輯的答案的能力，適用於故事續寫、對話生成等需要高水平理解和推理的場景。</li>
+</ul>
+</li>
+<li>
+<p><strong>長文本理解評測集</strong>：</p>
+<ul>
+<li><strong>InfiniteBench/En.MC</strong>：評測模型在處理長文本閱讀理解方面的能力，尤其是對科學文獻的理解，適用於學術文獻自動摘要、長篇報道分析等應用場景。</li>
+<li><strong>NIH/Multi-needle</strong>：用於測試模型在多樣本長文檔環境中的理解和總結能力，應用於政府報告解讀、企業內部長文檔分析等需要處理海量信息的場景。</li>
+</ul>
+</li>
+<li>
+<p><strong>多語言評測集</strong>：</p>
+<ul>
+<li><strong>MGSM</strong>：用於評估模型在不同語言下的數學問題解決能力，考察模型的多語言適應性，尤其適用於國際化環境中的數學教育和跨語言技術支持場景。</li>
+</ul>
+</li>
+</ol>
+<p>這些評測集的多樣性幫助我們全面評估大模型在不同任務和應用場景中的表現，確保模型在處理多樣化任務時能夠保持高效和精準的表現。例如，在MMLU評測中，某些大模型在歷史、物理等學科任務中表現優異，展現出對多領域知識的深度理解；在GSM8K數學評測中，最新的大模型在算術和方程求解方面表現接近甚至超越了一些人類基準，顯示出在複雜數學推理任務中的潛力。這些實際評測結果展示了模型在各類複雜任務中的進步和應用潛力。</p>
+<h3 id="712-主流的評測榜單"><a class="header" href="#712-主流的評測榜單">7.1.2 主流的評測榜單</a></h3>
+<p>大模型的評測不僅限於使用特定的數據集，許多機構還會根據評測結果發佈模型排行榜，這些榜單為學術界和工業界提供了重要的參考，幫助他們瞭解當前最前沿的技術和模型。以下是一些主流的評測榜單：</p>
+<h4 id="open-llm-leaderboard"><a class="header" href="#open-llm-leaderboard">Open LLM Leaderboard</a></h4>
+<p>Open LLM Leaderboard 為由 Hugging Face 提供的開放式榜單，彙集了多個開源大模型的評測結果，幫助用戶瞭解不同模型在各種任務上的表現。該榜單通過多個標準化測試集來評估模型的性能，並通過持續更新的方式反映最新的技術進展，為研究者和開發者提供了高價值的對比參考，如圖7.1所示。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-1-Open%20LLM%20Leaderboard.png" alt="alt text" width="90%">
+    <p>圖 7.1 Open LLM Leaderboard</p>
+</div>
+<h4 id="lmsys-chatbot-arena-leaderboard"><a class="header" href="#lmsys-chatbot-arena-leaderboard">Lmsys Chatbot Arena Leaderboard</a></h4>
+<p>由lmsys提供的聊天機器人評測榜單，通過多維度的評估，展示各類大模型在對話任務中的能力。該榜單採用真實用戶與模型交互的方式來評測對話質量，重點考察模型的自然語言生成能力、上下文理解能力以及用戶滿意度，是當前評估聊天機器人性能的重要工具，如圖7.2所示。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-1-lmsys%20Chatbot%20Arena%20Leaderboard.png" alt="alt text" width="90%">
+    <p>圖7.2 Lmsys Chatbot Arena Leaderboard</p>
+</div>
+<h4 id="opencompass"><a class="header" href="#opencompass">OpenCompass</a></h4>
+<p>OpenCompass 是國內的評測榜單，針對大模型在多種語言和任務上的表現進行評估，提供了中國市場特定應用的參考。該榜單結合了中文語言理解和多語言能力的測試，以適應本地化需求，並特別關注大模型在中文語境下的準確性、魯棒性和適應性，為國內企業和研究者選擇合適的模型提供了重要參考。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-1-opencompass.png" alt="alt text" width="90%">
+    <p>圖7.3 OpenCompass</p>
+</div>
+<h3 id="713-特定的評測榜單"><a class="header" href="#713-特定的評測榜單">7.1.3 特定的評測榜單</a></h3>
+<p>另外，還有針對不同領域特定任務的大模型評測榜單，如圖7.4所示。這些榜單專注於特定應用領域，幫助用戶瞭解大模型在某一垂直領域的能力：</p>
+<ul>
+<li>
+<p>金融榜：基於CFBenchmark評測集，評估大模型在金融自然語言處理、金融預測計算、金融分析與安全檢查等多項基礎任務中的能力。由同濟大學與上海人工智能實驗室及東方財經提供。</p>
+</li>
+<li>
+<p>安全榜：基於Flames評測集，評估大模型在公平、安全、數據保護以及合法五大維度的抗性，幫助深入瞭解模型在安全性上的表現。由上海人工智能實驗室與復旦大學提供。</p>
+</li>
+<li>
+<p>通識榜：基於BotChat評測集，評估大語言模型生成日常多輪對話能力的綜合程度，判斷模型在對話中是否具備類人水平。由上海人工智能實驗室提供。</p>
+</li>
+<li>
+<p>法律榜：基於LawBench評測集，評估模型在法律領域的理解、推理和應用能力，涵蓋法律問題回答、文本生成、法律判例分析等任務。由南京大學提供。</p>
+</li>
+<li>
+<p>醫療榜：基於MedBench評測集，評估大語言模型在醫學知識問答、安全倫理理解等方面的表現。由上海人工智能實驗室提供。</p>
+</li>
+</ul>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-1-垂直領域榜單.png" alt="alt text" width="90%">
+    <p>圖7.4 垂直領域榜單</p>
+</div>
+<h2 id="72-rag"><a class="header" href="#72-rag">7.2 RAG</a></h2>
+<h3 id="721-rag-的基本原理"><a class="header" href="#721-rag-的基本原理">7.2.1 RAG 的基本原理</a></h3>
+<p>大語言模型（LLM）在生成內容時，雖然具備強大的語言理解和生成能力，但也面臨著一些挑戰。例如，LLM有時會生成不準確或誤導性的內容，這被稱為大模型“幻覺”。此外，模型所依賴的訓練數據可能過時，尤其在面對最新的信息時，生成結果的準確性和時效性難以保證。對於特定領域的專業知識，LLM 的處理效率也較低，無法深入理解複雜的領域知識。因此，如何提升大模型的生成質量和效率，成為了當前研究的重要方向。</p>
+<p>在這樣的背景下，檢索增強生成（Retrieval-Augmented Generation，RAG）技術應運而生，成為AI領域中的一大創新趨勢。RAG 在生成答案之前，首先從外部的大規模文檔數據庫中檢索出相關信息，並將這些信息融入到生成過程之中，從而指導和優化語言模型的輸出。這一流程不僅極大地提升了內容生成的準確性和相關性，還使得生成的內容更加符合實時性要求。</p>
+<p>RAG 的核心原理在於將“檢索”與“生成”結合：當用戶提出查詢時，系統首先通過檢索模塊找到與問題相關的文本片段，然後將這些片段作為附加信息傳遞給語言模型，模型據此生成更為精準和可靠的回答。通過這種方式，RAG 有效緩解了大語言模型的“幻覺”問題，因為生成的內容建立在真實文檔的基礎上，使得答案更具可追溯性和可信度。同時，由於引入了最新的信息源，RAG 技術大大加快了知識更新速度，使得系統可以及時吸收和反映最新的領域動態。</p>
+<h3 id="722-搭建一個-rag-框架"><a class="header" href="#722-搭建一個-rag-框架">7.2.2 搭建一個 RAG 框架</a></h3>
+<p>接下來我會帶領大家一步一步實現一個簡單的RAG模型，這個模型是基於RAG的一個簡化版本，我們稱之為 Tiny-RAG 。Tiny-RAG只保留了 RAG 的核心功能，即檢索和生成，其目的是幫助大家更好地理解 RAG 模型的原理和實現。</p>
+<h4 id="step-1-rag流程介紹"><a class="header" href="#step-1-rag流程介紹">Step 1: RAG流程介紹</a></h4>
+<p>RAG通過在語言模型生成答案之前，先從廣泛的文檔數據庫中檢索相關信息，然後利用這些信息來引導生成過程，從而極大地提升了內容的準確性和相關性。RAG有效地緩解了幻覺問題，提高了知識更新的速度，並增強了內容生成的可追溯性，使得大型語言模型在實際應用中變得更加實用和可信。</p>
+<p>RAG的基本結構有哪些呢？</p>
+<ul>
+<li>向量化模塊：用來將文檔片段向量化。</li>
+<li>文檔加載和切分模塊：用來加載文檔並切分成文檔片段。</li>
+<li>數據庫：存放文檔片段及其對應的向量表示。</li>
+<li>檢索模塊：根據 Query（問題）檢索相關的文檔片段。</li>
+<li>大模型模塊：根據檢索到的文檔回答用戶的問題。</li>
+</ul>
+<p>上述也就是 TinyRAG 的所有模塊內容，如圖7.5所示。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-2-tinyrag.png" alt="alt text" width="90%">
+    <p>圖7.5 TinyRAG 項目結構</p>
+</div>
+<p>接下來，讓我們梳理一下RAG的流程是什麼樣的呢？</p>
+<ul>
+<li><strong>索引</strong>：將文檔庫分割成較短的片段，並通過編碼器構建向量索引。</li>
+<li><strong>檢索</strong>：根據問題和片段的相似度檢索相關文檔片段。</li>
+<li><strong>生成</strong>：以檢索到的上下文為條件，生成問題的回答。</li>
+</ul>
+<p>如下圖7.6所示的流程圖，圖片出處 <em><strong><a href="https://arxiv.org/pdf/2312.10997.pdf">Retrieval-Augmented Generation for Large Language Models: A Survey</a></strong></em></p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-2-rag.png" alt="alt text" width="90%">
+    <p>圖7.6 RAG 流程圖</p>
+</div>
+<h4 id="step-2-文檔加載和切分"><a class="header" href="#step-2-文檔加載和切分">Step 2: 文檔加載和切分</a></h4>
+<p>接下來我們來實現一個文檔加載和切分的類，這個類主要用於加載文檔並將其切分成文檔片段。</p>
+<p>文檔可以是文章、書籍、對話、代碼等文本內容，例如pdf文件、md文件、txt文件等。完整代碼可以在 <em><strong><a href="./RAG/utils.py">RAG/utils.py</a></strong></em> 文件中找到。該代碼支持加載pdf、md、txt等類型的文件，只需編寫相應的函數即可。</p>
+<pre><code class="language-python">def read_file_content(cls, file_path: str):
+    # 根據文件擴展名選擇讀取方法
+    if file_path.endswith('.pdf'):
+        return cls.read_pdf(file_path)
+    elif file_path.endswith('.md'):
+        return cls.read_markdown(file_path)
+    elif file_path.endswith('.txt'):
+        return cls.read_text(file_path)
+    else:
+        raise ValueError("Unsupported file type")
+</code></pre>
+<p>文檔讀取後需要進行切分。我們可以設置一個最大的Token長度，然後根據這個最大長度來切分文檔。切分文檔時最好以句子為單位（按<code>\n</code>粗切分），並保證片段之間有一些重疊內容，以提高檢索的準確性。</p>
+<pre><code class="language-python">def get_chunk(cls, text: str, max_token_len: int = 600, cover_content: int = 150):
+    chunk_text = []
+
+    curr_len = 0
+    curr_chunk = ''
+
+    token_len = max_token_len - cover_content
+    lines = text.splitlines()  # 假設以換行符分割文本為行
+
+    for line in lines:
+        # 保留空格，只移除行首行尾空格
+        line = line.strip()
+        line_len = len(enc.encode(line))
+        
+        if line_len &gt; max_token_len:
+            # 如果單行長度就超過限制，則將其分割成多個塊
+            # 先保存當前塊（如果有內容）
+            if curr_chunk:
+                chunk_text.append(curr_chunk)
+                curr_chunk = ''
+                curr_len = 0
+            
+            # 將長行按token長度分割
+            line_tokens = enc.encode(line)
+            num_chunks = (len(line_tokens) + token_len - 1) // token_len
+            
+            for i in range(num_chunks):
+                start_token = i * token_len
+                end_token = min(start_token + token_len, len(line_tokens))
+                
+                # 解碼token片段迴文本
+                chunk_tokens = line_tokens[start_token:end_token]
+                chunk_part = enc.decode(chunk_tokens)
+                
+                # 添加覆蓋內容（除了第一個塊）
+                if i &gt; 0 and chunk_text:
+                    prev_chunk = chunk_text[-1]
+                    cover_part = prev_chunk[-cover_content:] if len(prev_chunk) &gt; cover_content else prev_chunk
+                    chunk_part = cover_part + chunk_part
+                
+                chunk_text.append(chunk_part)
+            
+            # 重置當前塊狀態
+            curr_chunk = ''
+            curr_len = 0
+            
+        elif curr_len + line_len + 1 &lt;= token_len:  # +1 for newline
+            # 當前行可以加入當前塊
+            if curr_chunk:
+                curr_chunk += '\n'
+                curr_len += 1
+            curr_chunk += line
+            curr_len += line_len
+        else:
+            # 當前行無法加入當前塊，開始新塊
+            if curr_chunk:
+                chunk_text.append(curr_chunk)
+            
+            # 開始新塊，添加覆蓋內容
+            if chunk_text:
+                prev_chunk = chunk_text[-1]
+                cover_part = prev_chunk[-cover_content:] if len(prev_chunk) &gt; cover_content else prev_chunk
+                curr_chunk = cover_part + '\n' + line
+                curr_len = len(enc.encode(cover_part)) + 1 + line_len
+            else:
+                curr_chunk = line
+                curr_len = line_len
+
+    # 添加最後一個塊（如果有內容）
+    if curr_chunk:
+        chunk_text.append(curr_chunk)
+
+    return chunk_text
+
+</code></pre>
+<h4 id="step-3-向量化"><a class="header" href="#step-3-向量化">Step 3: 向量化</a></h4>
+<p>首先我們來動手實現一個向量化的類，這是RAG架構的基礎。向量化類主要用來將文檔片段向量化，將一段文本映射為一個向量。</p>
+<p>首先我們要設置一個 <code>BaseEmbeddings</code> 基類，這樣我們在使用其他模型時，只需要繼承這個基類，然後在此基礎上進行修改即可，方便代碼擴展。</p>
+<pre><code class="language-python">class BaseEmbeddings:
+    """
+    Base class for embeddings
+    """
+    def __init__(self, path: str, is_api: bool) -&gt; None:
+        """
+        初始化嵌入基類
+        Args:
+            path (str): 模型或數據的路徑
+            is_api (bool): 是否使用API方式。True表示使用在線API服務，False表示使用本地模型
+        """
+        self.path = path
+        self.is_api = is_api
+    
+    def get_embedding(self, text: str, model: str) -&gt; List[float]:
+        """
+        獲取文本的嵌入向量表示
+        Args:
+            text (str): 輸入文本
+            model (str): 使用的模型名稱
+        Returns:
+            List[float]: 文本的嵌入向量
+        Raises:
+            NotImplementedError: 該方法需要在子類中實現
+        """
+        raise NotImplementedError
+    
+    @classmethod
+    def cosine_similarity(cls, vector1: List[float], vector2: List[float]) -&gt; float:
+        """
+        計算兩個向量之間的餘弦相似度
+        Args:
+            vector1 (List[float]): 第一個向量
+            vector2 (List[float]): 第二個向量
+        Returns:
+            float: 兩個向量的餘弦相似度，範圍在[-1,1]之間
+        """
+        # 將輸入列表轉換為numpy數組，並指定數據類型為float32
+        v1 = np.array(vector1, dtype=np.float32)
+        v2 = np.array(vector2, dtype=np.float32)
+
+        # 檢查向量中是否包含無窮大或NaN值
+        if not np.all(np.isfinite(v1)) or not np.all(np.isfinite(v2)):
+            return 0.0
+
+        # 計算向量的點積
+        dot_product = np.dot(v1, v2)
+        # 計算向量的範數（長度）
+        norm_v1 = np.linalg.norm(v1)
+        norm_v2 = np.linalg.norm(v2)
+        
+        # 計算分母（兩個向量範數的乘積）
+        magnitude = norm_v1 * norm_v2
+        # 處理分母為0的特殊情況
+        if magnitude == 0:
+            return 0.0
+            
+        # 返回餘弦相似度
+        return dot_product / magnitude
+</code></pre>
+<p><code>BaseEmbeddings</code>基類有兩個主要方法：<code>get_embedding</code>和<code>cosine_similarity</code>。<code>get_embedding</code>用於獲取文本的向量表示，<code>cosine_similarity</code>用於計算兩個向量之間的餘弦相似度。在初始化類時設置了模型的路徑和是否是API模型，例如使用OpenAI的Embedding API需要設置<code>self.is_api=True</code>。</p>
+<p>繼承<code>BaseEmbeddings</code>類只需要實現<code>get_embedding</code>方法，<code>cosine_similarity</code>方法會被繼承下來。這就是編寫基類的好處。</p>
+<pre><code class="language-python">class OpenAIEmbedding(BaseEmbeddings):
+    """
+    class for OpenAI embeddings
+    """
+    def __init__(self, path: str = '', is_api: bool = True) -&gt; None:
+        super().__init__(path, is_api)
+        if self.is_api:
+            self.client = OpenAI()
+            # 從環境變量中獲取 硅基流動 密鑰
+            self.client.api_key = os.getenv("OPENAI_API_KEY")
+            # 從環境變量中獲取 硅基流動 的基礎URL
+            self.client.base_url = os.getenv("OPENAI_BASE_URL")
+    
+    def get_embedding(self, text: str, model: str = "BAAI/bge-m3") -&gt; List[float]:
+        """
+        此處默認使用硅基流動的免費嵌入模型 BAAI/bge-m3
+        """
+        if self.is_api:
+            text = text.replace("\n", " ")
+            return self.client.embeddings.create(input=[text], model=model).data[0].embedding
+        else:
+            raise NotImplementedError
+</code></pre>
+<blockquote>
+<p>注：此處我們默認使用國內用戶可訪問的<a href="https://cloud.siliconflow.cn/i/ybUFvmqK">硅基流動大模型API服務平臺</a>。</p>
+</blockquote>
+<h4 id="step-4-數據庫與向量檢索"><a class="header" href="#step-4-數據庫與向量檢索">Step 4: 數據庫與向量檢索</a></h4>
+<p>完成文檔切分和Embedding模型加載後，需要設計一個向量數據庫來存放文檔片段和對應的向量表示，以及設計一個檢索模塊用於根據Query檢索相關文檔片段。</p>
+<p>向量數據庫的功能包括：</p>
+<ul>
+<li><code>persist</code>：數據庫持久化保存。</li>
+<li><code>load_vector</code>：從本地加載數據庫。</li>
+<li><code>get_vector</code>：獲取文檔的向量表示。</li>
+<li><code>query</code>：根據問題檢索相關文檔片段。</li>
+</ul>
+<p>完整代碼可以在 <em><strong><a href="./RAG/VectorBase.py">/VectorBase.py</a></strong></em> 文件中找到。</p>
+<pre><code class="language-python">class VectorStore:
+    def __init__(self, document: List[str] = ['']) -&gt; None:
+        self.document = document
+
+    def get_vector(self, EmbeddingModel: BaseEmbeddings) -&gt; List[List[float]]:
+        # 獲得文檔的向量表示
+        pass
+
+    def persist(self, path: str = 'storage'):
+        # 數據庫持久化保存
+        pass
+
+    def load_vector(self, path: str = 'storage'):
+        # 從本地加載數據庫
+        pass
+
+    def query(self, query: str, EmbeddingModel: BaseEmbeddings, k: int = 1) -&gt; List[str]:
+        # 根據問題檢索相關文檔片段
+        pass
+</code></pre>
+<p><code>query</code> 方法用於將用戶提出的問題向量化，然後在數據庫中檢索相關文檔片段並返回結果。</p>
+<pre><code class="language-python">def query(self, query: str, EmbeddingModel: BaseEmbeddings, k: int = 1) -&gt; List[str]:
+    query_vector = EmbeddingModel.get_embedding(query)
+    result = np.array([self.get_similarity(query_vector, vector) for vector in self.vectors])
+    return np.array(self.document)[result.argsort()[-k:][::-1]].tolist()
+</code></pre>
+<h4 id="step-5-大模型模塊"><a class="header" href="#step-5-大模型模塊">Step 5: 大模型模塊</a></h4>
+<p>接下來是大模型模塊，用於根據檢索到的文檔回答用戶的問題。</p>
+<p>首先實現一個基類，這樣可以方便擴展其他模型。</p>
+<pre><code class="language-python">class BaseModel:
+    def __init__(self, path: str = '') -&gt; None:
+        self.path = path
+
+    def chat(self, prompt: str, history: List[dict], content: str) -&gt; str:
+        pass
+
+    def load_model(self):
+        pass
+</code></pre>
+<p><code>BaseModel</code> 包含兩個方法：<code>chat</code>和<code>load_model</code>。對於本地化運行的開源模型需要實現<code>load_model</code>，而API模型則不需要。在此處我們還是使用國內用戶可訪問的硅基流動大模型API服務平臺，使用API服務的好處就是用戶不需要本地的計算資源，可以大大降低學習者的學習門檻。</p>
+<pre><code class="language-python">from openai import OpenAI
+
+class OpenAIChat(BaseModel):
+    def __init__(self, model: str = "Qwen/Qwen2.5-32B-Instruct") -&gt; None:
+        self.model = model
+
+    def chat(self, prompt: str, history: List[dict], content: str) -&gt; str:
+        client = OpenAI()
+        client.api_key = os.getenv("OPENAI_API_KEY")   
+        client.base_url = os.getenv("OPENAI_BASE_URL")
+        history.append({'role': 'user', 'content': RAG_PROMPT_TEMPLATE.format(question=prompt, context=content)})
+        response = client.chat.completions.create(
+                model=self.model,
+                messages=history,
+                max_tokens=2048,
+                temperature=0.1
+            )
+        return response.choices[0].message.content
+
+</code></pre>
+<p>設計一個專用於RAG的大模型提示詞，如下：</p>
+<pre><code class="language-python">RAG_PROMPT_TEMPLATE="""
+使用以上下文來回答用戶的問題。如果你不知道答案，就說你不知道。總是使用中文回答。
+問題: {question}
+可參考的上下文：
+···
+{context}
+···
+如果給定的上下文無法讓你做出回答，請回答數據庫中沒有這個內容，你不知道。
+有用的回答:
+"""
+</code></pre>
+<p>這樣我們就可以利用InternLM2模型來做RAG啦！</p>
+<h4 id="step-6-tiny-rag-demo"><a class="header" href="#step-6-tiny-rag-demo">Step 6: Tiny-RAG Demo</a></h4>
+<p>接下來，我們來看看Tiny-RAG的Demo吧！</p>
+<pre><code class="language-python">from VectorBase import VectorStore
+from utils import ReadFiles
+from LLM import OpenAIChat
+from Embeddings import OpenAIEmbedding
+
+# 沒有保存數據庫
+docs = ReadFiles('./data').get_content(max_token_len=600, cover_content=150) # 獲得data目錄下的所有文件內容並分割
+vector = VectorStore(docs)
+embedding = OpenAIEmbedding() # 創建EmbeddingModel
+vector.get_vector(EmbeddingModel=embedding)
+vector.persist(path='storage') # 將向量和文檔內容保存到storage目錄下，下次再用就可以直接加載本地的數據庫
+
+# vector.load_vector('./storage') # 加載本地的數據庫
+
+question = 'RAG的原理是什麼？'
+
+content = vector.query(question, EmbeddingModel=embedding, k=1)[0]
+chat = OpenAIChat(model='Qwen/Qwen2.5-32B-Instruct')
+print(chat.chat(question, [], content))
+</code></pre>
+<p>也可以從本地加載已處理好的數據庫：</p>
+<pre><code class="language-python">from VectorBase import VectorStore
+from utils import ReadFiles
+from LLM import OpenAIChat
+from Embeddings import OpenAIEmbedding
+
+# 保存數據庫之後
+vector = VectorStore()
+
+vector.load_vector('./storage') # 加載本地的數據庫
+
+question = 'RAG的原理是什麼？'
+
+embedding = ZhipuEmbedding() # 創建EmbeddingModel
+
+content = vector.query(question, EmbeddingModel=embedding, k=1)[0]
+chat = OpenAIChat(model='Qwen/Qwen2.5-32B-Instruct')
+print(chat.chat(question, [], content))
+</code></pre>
+<blockquote>
+<p>注：7.2 章節的所有代碼均可在 <a href="https://github.com/datawhalechina/happy-llm/tree/main/docs/chapter7/RAG">Happy-LLM Chapter7 RAG</a> 中找到。</p>
+</blockquote>
+<h2 id="73-agent"><a class="header" href="#73-agent">7.3 Agent</a></h2>
+<h3 id="731-什麼是-llm-agent"><a class="header" href="#731-什麼是-llm-agent">7.3.1 什麼是 LLM Agent？</a></h3>
+<p>簡單來說，大模型Agent是一個以LLM為核心“大腦”，並賦予其自主規劃、記憶和使用工具能力的系統。 它不再僅僅是被動地響應用戶的提示（Prompt），而是能夠：</p>
+<ol>
+<li>理解目標（Goal Understanding）： 接收一個相對複雜或高層次的目標（例如，“幫我規劃一個週末去北京的旅遊行程並預訂機票酒店”）。</li>
+<li>自主規劃（Planning）： 將大目標分解成一系列可執行的小步驟（例如，“搜索北京景點”、“查詢天氣”、“比較機票價格”、“查找合適的酒店”、“調用預訂API”等）。</li>
+<li>記憶（Memory）： 擁有短期記憶（記住當前任務的上下文）和長期記憶（從過去的交互或外部知識庫中學習和檢索信息）。</li>
+<li>工具使用（Tool Use）： 調用外部API、插件或代碼執行環境來獲取信息（如搜索引擎、數據庫）、執行操作（如發送郵件、預訂服務）或進行計算。</li>
+<li>反思與迭代（Reflection &amp; Iteration）： （在更高級的Agent中）能夠評估自己的行為和結果，從中學習並調整後續計劃。</li>
+</ol>
+<p>傳統的LLM像一個知識淵博但只能紙上談兵的圖書館員，而 LLM Agent 則更像一個全能的私人助理，不僅懂得多，還能跑腿辦事，甚至能主動思考最優方案。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-3-Agent工作原理.png" alt="alt text" width="90%">
+    <p>圖7.7 Agent 工作原理</p>
+</div>
+<p>LLM Agent 通過將大型語言模型的強大語言理解和生成能力與規劃、記憶和工具使用等關鍵模塊相結合，實現了超越傳統大模型的自主性和複雜任務處理能力，這種能力使得 LLM Agent 在許多垂直領域（如法律、醫療、金融等）都具有廣泛的應用潛力，如圖7.7所示 Agent 工作原理。</p>
+<h3 id="732-llm-agent-的類型"><a class="header" href="#732-llm-agent-的類型">7.3.2 LLM Agent 的類型</a></h3>
+<p>雖然LLM Agent的概念還在快速發展中，但根據其設計理念和能力側重，我們可以大致將其分為幾類：</p>
+<p>任務導向型Agent（Task-Oriented Agents）：</p>
+<ul>
+<li>特點： 專注於完成特定領域的、定義明確的任務，例如客戶服務、代碼生成、數據分析等。</li>
+<li>工作方式： 通常有預設的流程和可調用的特定工具集。LLM主要負責理解用戶意圖、填充任務槽位、生成回應或調用合適- 的工具。</li>
+<li>例子： 專門用於預訂餐廳的聊天機器人、輔助編程的代碼助手（如GitHub Copilot在某些高級功能上體現了Agent特性）。</li>
+</ul>
+<p>規劃與推理型Agent（Planning &amp; Reasoning Agents）：</p>
+<ul>
+<li>特點： 強調自主分解複雜任務、制定多步計劃，並根據環境反饋進行調整的能力。它們通常需要更強的推理能力。</li>
+<li>工作方式： 常採用特定的思維框架，如ReAct (Reason+Act)，讓模型先進行“思考”（Reasoning）分析當前情況和所需行動，然後執行“行動”（Action）調用工具，再根據工具返回結果進行下一輪思考。Chain-of-Thought (CoT) 等提示工程技術也是其推理的基礎。</li>
+<li>例子： 需要整合網絡搜索、計算器、數據庫查詢等多種工具來回答覆雜問題的研究型Agent，或者能夠自主完成“寫一篇關於XX主題的報告，並配上相關數據圖表”這類任務的Agent。</li>
+</ul>
+<p>多Agent系統（Multi-Agent Systems）：</p>
+<ul>
+<li>特點： 由多個具有不同角色或能力的Agent協同工作，共同完成一個更宏大的目標。</li>
+<li>工作方式： Agent之間可以進行通信、協作、辯論甚至競爭。例如，一個Agent負責規劃，一個負責執行，一個負責審查。</li>
+<li>例子： 模擬軟件開發團隊（產品經理Agent、程序員Agent、測試員Agent）來自動生成和測試代碼；模擬一個公司組織結構來完成商業策劃。AutoGen、ChatDev等框架支持這類系統的構建。</li>
+</ul>
+<p>探索與學習型Agent（Exploration &amp; Learning Agents）：</p>
+<ul>
+<li>特點： 這類Agent不僅執行任務，還能在與環境的交互中主動學習新知識、新技能或優化自身策略，類似於強化學習中的Agent概念。</li>
+<li>工作方式： 可能包含更復雜的記憶和反思機制，能夠根據成功或失敗的經驗調整未來的規劃和行動。</li>
+<li>例子： 能在未知軟件環境中自主探索學習如何操作的Agent，或者在玩遊戲時不斷提升策略的Agent。</li>
+</ul>
+<h3 id="733-動手構造一個-tiny-agent"><a class="header" href="#733-動手構造一個-tiny-agent">7.3.3 動手構造一個 Tiny-Agent</a></h3>
+<p>我們來基於 <code>openai</code> 庫和其 <code>tool_calls</code> 功能，動手構造一個 Tiny-Agent，這個 Agent 是一個簡單的任務導向型 Agent，它能夠根據用戶的輸入，回答一些簡單的問題。</p>
+<p>最終的實現效果如圖7.8所示：</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-3-tinyagent-example.png" style="width: 100%;">
+    <p>圖7.8 效果示意圖</p>
+</div>
+<h4 id="step-1--初始化客戶端和模型"><a class="header" href="#step-1--初始化客戶端和模型">Step 1 : 初始化客戶端和模型</a></h4>
+<p>首先，我們需要一個能夠調用大模型的客戶端。這裡我們使用 <code>openai</code> 庫，並配置其指向一個兼容 OpenAI API 的服務終端，例如 <a href="https://cloud.siliconflow.cn/i/ybUFvmqK">SiliconFlow</a>。同時，指定要使用的模型，如 <code>Qwen/Qwen2.5-32B-Instruct</code>。</p>
+<pre><code class="language-python">from openai import OpenAI
+
+# 初始化 OpenAI 客戶端
+client = OpenAI(
+    api_key="YOUR_API_KEY",  # 替換為你的 API Key
+    base_url="https://api.siliconflow.cn/v1", # 使用 SiliconFlow 的 API 地址
+)
+
+# 指定模型名稱
+model_name = "Qwen/Qwen2.5-32B-Instruct"
+</code></pre>
+<blockquote>
+<p><strong>注意:</strong> 你需要將 <code>YOUR_API_KEY</code> 替換為你從 <a href="https://cloud.siliconflow.cn/i/ybUFvmqK">SiliconFlow</a> 或其他服務商獲取的有效 API Key。</p>
+</blockquote>
+<h4 id="step-2-定義工具函數"><a class="header" href="#step-2-定義工具函數">Step 2: 定義工具函數</a></h4>
+<p>我們在 <code>src/tools.py</code> 文件中定義 Agent 可以使用的工具函數。每個函數都需要有清晰的文檔字符串（docstring），描述其功能和參數，因為這將用於自動生成工具的 JSON Schema。</p>
+<pre><code class="language-python"># src/tools.py
+from datetime import datetime
+
+# 獲取當前日期和時間
+def get_current_datetime() -&gt; str:
+    """
+    獲取當前日期和時間。
+    :return: 當前日期和時間的字符串表示。
+    """
+    current_datetime = datetime.now()
+    formatted_datetime = current_datetime.strftime("%Y-%m-%d %H:%M:%S")
+    return formatted_datetime
+
+def count_letter_in_string(a: str, b: str):
+    """
+    統計字符串中某個字母的出現次數。
+    :param a: 要搜索的字符串。
+    :param b: 要統計的字母。
+    :return: 字母在字符串中出現的次數。
+    """
+    return str(a.count(b))
+
+def search_wikipedia(query: str) -&gt; str:
+    """
+    在維基百科中搜索指定查詢的前三個頁面摘要。
+    :param query: 要搜索的查詢字符串。
+    :return: 包含前三個頁面摘要的字符串。
+    """
+    page_titles = wikipedia.search(query)
+    summaries = []
+    for page_title in page_titles[: 3]:  # 取前三個頁面標題
+        try:
+            # 使用 wikipedia 模塊的 page 函數，獲取指定標題的維基百科頁面對象。
+            wiki_page = wikipedia.page(title=page_title, auto_suggest=False)
+            # 獲取頁面摘要
+            summaries.append(f"頁面: {page_title}\n摘要: {wiki_page.summary}")
+        except (
+                wikipedia.exceptions.PageError,
+                wikipedia.exceptions.DisambiguationError,
+        ):
+            pass
+    if not summaries:
+        return "維基百科沒有搜索到合適的結果"
+    return "\n\n".join(summaries)
+# ... (可能還有其他工具函數)
+</code></pre>
+<p>為了讓 OpenAI API 理解這些工具，我們需要將它們轉換成特定的 JSON Schema 格式。這可以通過 <code>src/utils.py</code> 中的 <code>function_to_json</code> 輔助函數完成。</p>
+<pre><code class="language-python"># src/utils.py (部分)
+import inspect
+
+def function_to_json(func) -&gt; dict:
+    # ... (函數實現細節)
+    # 返回符合 OpenAI tool schema 的字典
+    return {
+        "type": "function",
+        "function": {
+            "name": func.__name__,
+            "description": inspect.getdoc(func),
+            "parameters": {
+                "type": "object",
+                "properties": parameters,
+                "required": required,
+            },
+        },
+    }
+</code></pre>
+<h4 id="step-3-構造-agent-類"><a class="header" href="#step-3-構造-agent-類">Step 3: 構造 Agent 類</a></h4>
+<p>我們在 <code>src/core.py</code> 文件中定義 <code>Agent</code> 類。這個類負責管理對話歷史、調用 OpenAI API、處理工具調用請求以及執行工具函數。</p>
+<pre><code class="language-python"># src/core.py (部分)
+from openai import OpenAI
+import json
+from typing import List, Dict, Any
+from utils import function_to_json
+# 導入定義好的工具函數
+from tools import get_current_datetime, add, compare, count_letter_in_string
+
+SYSTEM_PROMPT = """
+你是一個叫不要蔥薑蒜的人工智能助手。你的輸出應該與用戶的語言保持一致。
+當用戶的問題需要調用工具時，你可以從提供的工具列表中調用適當的工具函數。
+"""
+
+class Agent:
+    def __init__(self, client: OpenAI, model: str = "Qwen/Qwen2.5-32B-Instruct", tools: List=[], verbose : bool = True):
+        self.client = client
+        self.tools = tools
+        self.model = model
+        self.messages = [
+            {"role": "system", "content": SYSREM_PROMPT},
+        ]
+        self.verbose = verbose
+
+    def get_tool_schema(self) -&gt; List[Dict[str, Any]]:
+        # 獲取所有工具的 JSON 模式
+        return [function_to_json(tool) for tool in self.tools]
+
+    def handle_tool_call(self, tool_call):
+        # 處理工具調用
+        function_name = tool_call.function.name
+        function_args = tool_call.function.arguments
+        function_id = tool_call.id
+
+        function_call_content = eval(f"{function_name}(**{function_args})")
+
+        return {
+            "role": "tool",
+            "content": function_call_content,
+            "tool_call_id": function_id,
+        }
+
+    def get_completion(self, prompt) -&gt; str:
+
+        self.messages.append({"role": "user", "content": prompt})
+
+        # 獲取模型的完成響應
+        response = self.client.chat.completions.create(
+            model=self.model,
+            messages=self.messages,
+            tools=self.get_tool_schema(),
+            stream=False,
+        )
+        
+        # 檢查模型是否調用了工具        
+        if response.choices[0].message.tool_calls:
+            self.messages.append({"role": "assistant", "content": response.choices[0].message.content})
+            # 處理工具調用
+            tool_list = []
+            for tool_call in response.choices[0].message.tool_calls:
+                # 處理工具調用並將結果添加到消息列表中
+                self.messages.append(self.handle_tool_call(tool_call))
+                tool_list.append([tool_call.function.name, tool_call.function.arguments])
+            if self.verbose:
+                print("調用工具：", response.choices[0].message.content, tool_list)
+            # 再次獲取模型的完成響應，這次包含工具調用的結果
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=self.messages,
+                tools=self.get_tool_schema(),
+                stream=False,
+            )
+
+        # 將模型的完成響應添加到消息列表中
+        self.messages.append({"role": "assistant", "content": response.choices[0].message.content})
+        return response.choices[0].message.content
+</code></pre>
+<p>Agent 的工作流程如下：</p>
+<ol>
+<li>接收用戶輸入。</li>
+<li>調用大模型（如 Qwen），並告知其可用的工具及其 Schema。</li>
+<li>如果模型決定調用工具，Agent 會解析請求，執行相應的 Python 函數。</li>
+<li>Agent 將工具的執行結果返回給模型。</li>
+<li>模型根據工具結果生成最終回覆。</li>
+<li>Agent 將最終回覆返回給用戶。</li>
+</ol>
+<p>如圖7.9所示，Agent 調用工具流程：</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-3-Tiny_Agent.jpg" alt="alt text" width="80%">
+    <p>圖7.9 Agent 工作流程</p>
+</div>
+<h4 id="step-4-運行-agent"><a class="header" href="#step-4-運行-agent">Step 4: 運行 Agent</a></h4>
+<p>現在我們可以實例化並運行 Agent。在 <code>demo.py</code> 的 <code>if __name__ == "__main__":</code> 部分提供了一個簡單的命令行交互示例。</p>
+<pre><code class="language-python"># demo.py (部分)
+if __name__ == "__main__":
+    client = OpenAI(
+        api_key="YOUR_API_KEY", # 替換為你的 API Key
+        base_url="https://api.siliconflow.cn/v1",
+    )
+
+    # 創建 Agent 實例，傳入 client、模型名稱和工具函數列表
+    agent = Agent(
+        client=client,
+        model="Qwen/Qwen2.5-32B-Instruct",
+        tools=[get_current_datetime, add, compare, count_letter_in_string],
+        verbose=True # 設置為 True 可以看到工具調用信息
+    )
+
+    # 開始交互式對話循環
+    while True:
+        # 使用彩色輸出區分用戶輸入和AI回答
+        prompt = input("\033[94mUser: \033[0m")  # 藍色顯示用戶輸入提示
+        if prompt.lower() == "exit":
+            break
+        response = agent.get_completion(prompt)
+        print("\033[92mAssistant: \033[0m", response)  # 綠色顯示AI助手回答
+</code></pre>
+<p><strong>示例交互:</strong></p>
+<pre><code class="language-bash">User: 你好
+Assistant:  你好！有什麼可以幫助你的嗎？
+User: 9.12和9 .2哪個更大？
+調用工具： ['compare']
+Assistant:  9.2 比 9.12 更大。
+User: 為什麼？
+Assistant:  當我們比較9.12和9.2時，可以將它們看作是9.12和9.20。由於9.20在小數點後第二位是0，而9.12在小數點後第二位是2，所以在小數點後第一位相等的情況下，9.20（即9.2）大於9.12。因此，9.2 比 9.12 更大。
+User: strawberry中有幾個r？
+調用工具： ['count_letter_in_string']
+Assistant:  單詞 "strawberry" 中有3個字母 'r'。
+User: 你確信嘛？
+調用工具： ['count_letter_in_string']
+Assistant:  是的，我確定。單詞 "strawberry" 中確實有3個字母 'r'。讓我們再次確認一下，"strawberry" 中的 'r' 確實出現了3次。
+User: 好的 你很薄，現在幾點 了？
+調用工具： ['get_current_datetime']
+Assistant:  當前的時間是2025年4月26日17:01:33。不過，我注意到您提到“你很薄”，這似乎是一個打字錯誤，如果您有任何其他問題或者需要進一步的幫助，請告訴我！
+User: exit
+</code></pre>
+<p>另外，我們也準備了一份可以展示的 Streamlit 應用，可以運行在本地，展示 Agent 的功能。<code>streamlit run web_demo.py</code> 來運行，以下為 Agent 運行效果。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/7-images/7-3-streamlit-demo.png" alt="alt text" width="80%">
+    <p>圖 7.10 Streamlit Demo</p>
+</div>
+<p><strong>參考文獻</strong></p>
+<p>[1] Hugging Face. (2023). <em>Open LLM Leaderboard: 開源大語言模型基準測試平臺</em>. https://huggingface.co/spaces/open-llm-leaderboard/open_llm_leaderboard</p>
+<p>[2] awacke1. (2023). <em>LMSYS Chatbot Arena Leaderboard: 大型語言模型競技場評估平臺</em>. https://huggingface.co/spaces/awacke1/lmsys-chatbot-arena-leaderboard</p>
+<p>[3] OpenCompass 團隊. (2023). <em>OpenCompass: 大模型統一評測平臺</em>. https://rank.opencompass.org.cn/home</p>
+<p>[4] OpenCompass 金融榜團隊. (2024). <em>CFBENCHMARK: 金融領域大模型評測榜單</em>. https://specialist.opencompass.org.cn/CFBenchmark</p>
+<p>[5] OpenCompass 安全榜團隊. (2024). <em>Flames: 大模型安全評測榜單</em>. https://flames.opencompass.org.cn/leaderboard</p>
+<p>[6] OpenCompass 通識榜團隊. (2024). <em>BotChat: 大模型通用對話能力評測</em>. https://botchat.opencompass.org.cn/</p>
+<p>[7] OpenCompass 法律榜團隊. (2024). <em>LawBench: 法律領域大模型評測</em>. https://lawbench.opencompass.org.cn/leaderboard</p>
+<p>[8] OpenCompass 醫療榜團隊. (2024). <em>MedBench: 醫療領域大模型評測</em>. https://medbench.opencompass.org.cn/leaderboard</p>
+<p>[9] Zhi Jing, Yongye Su, and Yikun Han. (2024). <em>When Large Language Models Meet Vector Databases: A Survey.</em> arXiv preprint arXiv:2402.01763.</p>
+<p>[10] Yunfan Gao, Yun Xiong, Xinyu Gao, Kangxiang Jia, Jinliu Pan, Yuxi Bi, Yi Dai, Jiawei Sun, Meng Wang, and Haofen Wang. (2024). <em>Retrieval-Augmented Generation for Large Language Models: A Survey.</em> arXiv preprint arXiv:2312.10997.</p>
+<p>[11] Zhiruo Wang, Jun Araki, Zhengbao Jiang, Md Rizwan Parvez, 和 Graham Neubig. (2023). <em>Learning to Filter Context for Retrieval-Augmented Generation.</em> arXiv preprint arXiv:2311.08377.</p>
+<p>[12] Ori Ram, Yoav Levine, Itay Dalmedigos, Dor Muhlgay, Amnon Shashua, Kevin Leyton-Brown 和 Yoav Shoham. (2023). <em>In-Context Retrieval-Augmented Language Models.</em> arXiv preprint arXiv:2302.00083.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../chapter6/第六章 大模型训练流程实践.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../chapter6/第六章 大模型训练流程实践.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

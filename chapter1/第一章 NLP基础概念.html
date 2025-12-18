@@ -1,0 +1,395 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第一章 NLP 基礎概念 - Happy-LLM</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="../highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="../tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Happy-LLM</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/datawhalechina/happy-llm" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="第一章-nlp-基礎概念"><a class="header" href="#第一章-nlp-基礎概念">第一章 NLP 基礎概念</a></h1>
+<p>自然語言處理（Natural Language Processing，NLP）作為人工智能領域的一個重要分支，旨在使計算機能夠理解和處理人類語言，實現人機之間的自然交流。隨著信息技術的飛速發展，文本數據已成為我們日常生活中不可或缺的一部分，NLP技術的進步為我們從海量文本中提取有用信息、理解語言的深層含義提供了強有力的工具。從早期的基於規則的方法，到後來的統計學習方法，再到當前深度學習技術的廣泛應用，NLP領域經歷了多次技術革新，文本表示作為NLP的核心技術之一，其研究和進步對於提升NLP系統的性能具有決定性的作用。</p>
+<p>歡迎大家來到 NLP 基礎概念的學習，本章節將為大家介紹 NLP 的基礎概念，幫助大家更好地理解和回顧 NLP 的相關知識。</p>
+<h2 id="11-什麼是-nlp"><a class="header" href="#11-什麼是-nlp">1.1 什麼是 NLP</a></h2>
+<p>NLP 是 一種讓計算機理解、解釋和生成人類語言的技術。它是人工智能領域中一個極為活躍和重要的研究方向，其核心任務是通過計算機程序來模擬人類對語言的認知和使用過程。NLP 結合了計算機科學、人工智能、語言學和心理學等多個學科的知識和技術，旨在打破人類語言和計算機語言之間的障礙，實現無縫的交流與互動。</p>
+<p>NLP技術使得計算機能夠執行各種複雜的語言處理任務，如中文分詞、子詞切分、詞性標註、文本分類、實體識別、關係抽取、文本摘要、機器翻譯、自動問答等。這些任務不僅要求計算機能夠識別和處理語言的表層結構，更重要的是可以理解語言背後的深層含義，包括語義、語境、情感和文化等方面的複雜因素。</p>
+<p>隨著深度學習等現代技術的發展，NLP 已經取得了顯著的進步。通過訓練大量的數據，深度學習模型能夠學習到語言的複雜模式和結構，從而在多個 NLP 任務上取得了接近甚至超越人類水平的性能。然而，儘管如此，NLP 仍然面臨著諸多挑戰，如處理歧義性、理解抽象概念、處理隱喻和諷刺等。研究人員正致力於通過更加先進的算法、更大規模的數據集和更精細的語言模型來解決這些問題，以推動NLP技術不斷發展。</p>
+<h2 id="12-nlp-發展歷程"><a class="header" href="#12-nlp-發展歷程">1.2 NLP 發展歷程</a></h2>
+<p>NLP 的發展歷程是從早期的規則基礎方法，到統計方法，再到現在的機器學習和深度學習方法的演變過程。每一次技術變革都極大地推動了 NLP 技術的發展，使其在機器翻譯、情感分析、實體識別和文本摘要等任務上取得了顯著成就。隨著計算能力的不斷增強和算法的不斷優化，NLP的未來將更加光明，能夠在更多領域發揮更加重要的作用。</p>
+<h3 id="早期探索1940年代---1960年代"><a class="header" href="#早期探索1940年代---1960年代">早期探索（1940年代 - 1960年代）</a></h3>
+<p>NLP 的早期探索始於二戰後，當時人們認識到將一種語言自動翻譯為另一種語言的重要性。1950年，艾倫·圖靈提出了圖靈測試。</p>
+<blockquote>
+<p>他說，如果一臺機器可以通過使用打字機成為對話的一部分，並且能夠完全模仿人類，沒有明顯的差異，那麼機器可以被認為是能夠思考的。</p>
+</blockquote>
+<p>這是判斷機器是否能夠展現出與人類不可區分的智能行為的測試。這一時期，諾姆·喬姆斯基提出了生成語法理論，這對理解機器翻譯的工作方式產生了重要影響。然而，這一時期的機器翻譯系統非常簡單，主要依賴字典查找和基本的詞序規則來進行翻譯，效果並不理想。</p>
+<h3 id="符號主義與統計方法1970年代---1990年代"><a class="header" href="#符號主義與統計方法1970年代---1990年代">符號主義與統計方法（1970年代 - 1990年代）</a></h3>
+<p>1970年代以後，NLP 研究者開始探索新的領域，包括邏輯基礎的範式和自然語言理解。這一時期，研究者分為符號主義（或規則基礎）和統計方法兩大陣營。符號主義研究者關注於形式語言和生成語法，而統計方法的研究者更加關注於統計和概率方法。1980年代，隨著計算能力的提升和機器學習算法的引入，NLP領域出現了革命性的變化，統計模型開始取代複雜的“手寫”規則。</p>
+<h3 id="機器學習與深度學習2000年代至今"><a class="header" href="#機器學習與深度學習2000年代至今">機器學習與深度學習（2000年代至今）</a></h3>
+<p>2000年代以後，隨著深度學習技術的發展，NLP 領域取得了顯著的進步。深度學習模型如循環神經網絡（Recurrent Neural Network，RNN）、長短時記憶網絡（Long Short-Term Memory，LSTM）和注意力機制等技術被廣泛應用於 NLP 任務中，取得了令人矚目的成果。2013年，Word2Vec模型的提出開創了詞向量表示的新時代，為NLP任務提供了更加有效的文本表示方法。2018年，BERT模型的問世引領了預訓練語言模型的新浪潮，為NLP技術的發展帶來了新的機遇和挑戰。近年來，基於Transformer的模型，如GPT-3，通過訓練巨大參數的模型，能夠生成高質量的文本，甚至在某些情況下可以與人類寫作相媲美。</p>
+<h2 id="13-nlp-任務"><a class="header" href="#13-nlp-任務">1.3 NLP 任務</a></h2>
+<p>在NLP的廣闊研究領域中，有幾個核心任務構成了NLP領域的基礎，它們涵蓋了從文本的基本處理到複雜的語義理解和生成的各個方面。這些任務包括但不限於中文分詞、子詞切分、詞性標註、文本分類、實體識別、關係抽取、文本摘要、機器翻譯以及自動問答系統的開發。每一項任務都有其特定的挑戰和應用場景，它們共同推動了語言技術的發展，為處理和分析日益增長的文本數據提供了強大的工具。</p>
+<h3 id="131-中文分詞"><a class="header" href="#131-中文分詞">1.3.1 中文分詞</a></h3>
+<p>中文分詞（Chinese Word Segmentation, CWS）是 NLP 領域中的一個基礎任務。在處理中文文本時，由於中文語言的特點，詞與詞之間沒有像英文那樣的明顯分隔（如空格），所以無法直接通過空格來確定詞的邊界。因此，中文分詞成為了中文文本處理的首要步驟，其目的是將連續的中文文本切分成有意義的詞彙序列。</p>
+<pre><code>英文輸入：The cat sits on the mat.
+英文切割輸出：[The | cat | sits | on | the | mat]
+中文輸入：今天天氣真好，適合出去遊玩.
+中文切割輸出：["今天", "天氣", "真", "好", "，", "適合", "出去", "遊玩", "。"]
+</code></pre>
+<p>正確的分詞結果對於後續的詞性標註、實體識別、句法分析等任務至關重要。如果分詞不準確，將直接影響到整個文本處理流程的效果。</p>
+<pre><code>輸入：雍和宮的荷花開的很好。
+
+正確切割：雍和宮 | 的 | 荷花 | 開 | 的 | 很 | 好 | 。
+錯誤切割 1：雍 | 和 | 宮的 | 荷花 | 開的 | 很好 | 。 （地名被拆散）
+錯誤切割 2：雍和 | 宮 | 的荷 | 花開 | 的很 | 好。 （詞彙邊界混亂）
+</code></pre>
+<p>正確的分詞結果對於後續的詞性標註、實體識別、句法分析等任務至關重要。如果分詞不準確，將直接影響到整個文本處理流程的效果。</p>
+<h3 id="132-子詞切分"><a class="header" href="#132-子詞切分">1.3.2 子詞切分</a></h3>
+<p>子詞切分（Subword Segmentation）是 NLP 領域中的一種常見的文本預處理技術，旨在將詞彙進一步分解為更小的單位，即子詞。子詞切分特別適用於處理詞彙稀疏問題，即當遇到罕見詞或未見過的新詞時，能夠通過已知的子詞單位來理解或生成這些詞彙。子詞切分在處理那些拼寫複雜、合成詞多的語言（如德語）或者在預訓練語言模型（如BERT、GPT系列）中尤為重要。</p>
+<p>子詞切分的方法有很多種，常見的有Byte Pair Encoding (BPE)、WordPiece、Unigram、SentencePiece等。這些方法的基本思想是將單詞分解成更小的、頻繁出現的片段，這些片段可以是單個字符、字符組合或者詞根和詞綴。</p>
+<pre><code>輸入：unhappiness
+
+不使用子詞切分：整個單詞作為一個單位，輸出：“unhappiness”
+使用子詞切分（假設BPE算法）：單詞被分割為：“un”、“happi”、“ness”
+</code></pre>
+<p>在這個例子中，通過子詞切分，“unhappiness”這個詞被分解成了三個部分：前綴“un”表示否定，“happi”是“happy”的詞根變體，表示幸福，“ness”是名詞後綴，表示狀態。即使模型從未見過“unhappiness”這個完整的單詞，它也可以通過這些已知的子詞來理解其大致意思為“不幸福的狀態”。</p>
+<h3 id="133-詞性標註"><a class="header" href="#133-詞性標註">1.3.3 詞性標註</a></h3>
+<p>詞性標註（Part-of-Speech Tagging，POS Tagging）是 NLP 領域中的一項基礎任務，它的目標是為文本中的每個單詞分配一個詞性標籤，如名詞、動詞、形容詞等。這個過程通常基於預先定義的詞性標籤集，如英語中的常見標籤有名詞（Noun，N）、動詞（Verb，V）、形容詞（Adjective，Adj）等。詞性標註對於理解句子結構、進行句法分析、語義角色標註等高級NLP任務至關重要。通過詞性標註，計算機可以更好地理解文本的含義，進而進行信息提取、情感分析、機器翻譯等更復雜的處理。</p>
+<p>假設我們有一個英文句子：She is playing the guitar in the park.</p>
+<p>詞性標註的結果如下：</p>
+<ul>
+<li>She (代詞，Pronoun，PRP)</li>
+<li>is (動詞，Verb，VBZ)</li>
+<li>playing (動詞的現在分詞，Verb，VBG)</li>
+<li>the (限定詞，Determiner，DT)</li>
+<li>guitar (名詞，Noun，NN)</li>
+<li>in (介詞，Preposition，IN)</li>
+<li>the (限定詞，Determiner，DT)</li>
+<li>park (名詞，Noun，NN)</li>
+<li>. (標點，Punctuation，.)</li>
+</ul>
+<p>詞性標註通常依賴於機器學習模型，如隱馬爾可夫模型（Hidden Markov Model，HMM）、條件隨機場（Conditional Random Field，CRF）或者基於深度學習的循環神經網絡 RNN 和長短時記憶網絡 LSTM 等。這些模型通過學習大量的標註數據來預測新句子中每個單詞的詞性。</p>
+<h3 id="134-文本分類"><a class="header" href="#134-文本分類">1.3.4 文本分類</a></h3>
+<p>文本分類（Text Classification）是 NLP 領域的一項核心任務，涉及到將給定的文本自動分配到一個或多個預定義的類別中。這項技術廣泛應用於各種場景，包括但不限於情感分析、垃圾郵件檢測、新聞分類、主題識別等。文本分類的關鍵在於理解文本的含義和上下文，並基於此將文本映射到特定的類別。</p>
+<p>假設有一個文本分類任務，目的是將新聞文章分類為“體育”、“政治”或“科技”三個類別之一。</p>
+<pre><code>文本：“NBA季後賽將於下週開始，湖人和勇士將在首輪對決。”
+類別：“體育”
+
+文本：“美國總統宣佈將提高關稅，引發國際貿易爭端。”
+類別：“政治”
+
+文本：“蘋果公司發佈了新款 Macbook，配備了最新的m3芯片。”
+類別：“科技”
+</code></pre>
+<p>文本分類任務的成功關鍵在於選擇合適的特徵表示和分類算法，以及擁有高質量的訓練數據。隨著深度學習技術的發展，使用神經網絡進行文本分類已經成為一種趨勢，它們能夠捕捉到文本數據中的複雜模式和語義信息，從而在許多任務中取得了顯著的性能提升。</p>
+<h3 id="135-實體識別"><a class="header" href="#135-實體識別">1.3.5 實體識別</a></h3>
+<p>實體識別（Named Entity Recognition, NER），也稱為命名實體識別，是 NLP 領域的一個關鍵任務，旨在自動識別文本中具有特定意義的實體，並將它們分類為預定義的類別，如人名、地點、組織、日期、時間等。實體識別任務對於信息提取、知識圖譜構建、問答系統、內容推薦等應用很重要，它能夠幫助系統理解文本中的關鍵元素及其屬性。</p>
+<p>假設有一個實體識別任務，目的是從文本中識別出人名、地名和組織名等實體。</p>
+<pre><code>輸入：李雷和韓梅梅是北京市海淀區的居民，他們計劃在2024年4月7日去上海旅行。
+
+輸出：[("李雷", "人名"), ("韓梅梅", "人名"), ("北京市海淀區", "地名"), ("2024年4月7日", "日期"), ("上海", "地名")]
+</code></pre>
+<p>通過實體識別任務，我們不僅能識別出文本中的實體，還能瞭解它們的類別，為深入理解文本內容和上下文提供了重要信息。隨著NLP技術的發展，實體識別的精度和效率不斷提高，可以為各種NLP應用提供強大的支持。</p>
+<h3 id="136-關係抽取"><a class="header" href="#136-關係抽取">1.3.6 關係抽取</a></h3>
+<p>關係抽取（Relation Extraction）是 NLP 領域中的一項關鍵任務，它的目標是從文本中識別實體之間的語義關係。這些關係可以是因果關係、擁有關係、親屬關係、地理位置關係等，關係抽取對於理解文本內容、構建知識圖譜、提升機器理解語言的能力等方面具有重要意義。</p>
+<p>假設我們有以下句子：</p>
+<pre><code>輸入：比爾·蓋茨是微軟公司的創始人。
+
+輸出：[("比爾·蓋茨", "創始人", "微軟公司")]
+</code></pre>
+<p>在這個例子中，關係抽取任務的目標是從文本中識別出“比爾·蓋茨”和“微軟公司”之間的“創始人”關係。通過關係抽取，我們可以從文本中提取出有用的信息，幫助計算機更好地理解文本內容，為後續的知識圖譜構建、問答系統等任務提供支持。</p>
+<h3 id="137-文本摘要"><a class="header" href="#137-文本摘要">1.3.7 文本摘要</a></h3>
+<p>文本摘要（Text Summarization）是 NLP 中的一個重要任務，目的是生成一段簡潔準確的摘要，來概括原文的主要內容。根據生成方式的不同，文本摘要可以分為兩大類：抽取式摘要（Extractive Summarization）和生成式摘要（Abstractive Summarization）。</p>
+<ul>
+<li>抽取式摘要：抽取式摘要通過直接從原文中選取關鍵句子或短語來組成摘要。優點是摘要中的信息完全來自原文，因此準確性較高。然而，由於僅僅是原文中句子的拼接，有時候生成的摘要可能不夠流暢。</li>
+<li>生成式摘要：與抽取式摘要不同，生成式摘要不僅涉及選擇文本片段，還需要對這些片段進行重新組織和改寫，並生成新的內容。生成式摘要更具挑戰性，因為它需要理解文本的深層含義，並能夠以新的方式表達相同的信息。生成式摘要通常需要更復雜的模型，如基於注意力機制的序列到序列模型（Seq2Seq）。</li>
+</ul>
+<p>假設我們有以下新聞報道：</p>
+<pre><code>2021年5月22日，國家航天局宣佈，我國自主研發的火星探測器“天問一號”成功在火星表面著陸。此次任務的成功，標誌著我國在深空探測領域邁出了重要一步。“天問一號”搭載了多種科學儀器，將在火星表面進行為期90個火星日的科學探測工作，旨在研究火星地質結構、氣候條件以及尋找生命存在的可能性。
+</code></pre>
+<p>抽取式摘要：</p>
+<pre><code>我國自主研發的火星探測器“天問一號”成功在火星表面著陸，標誌著我國在深空探測領域邁出了重要一步。
+</code></pre>
+<p>生成式摘要：</p>
+<pre><code>“天問一號”探測器成功實現火星著陸，代表我國在宇宙探索中取得重大進展。
+</code></pre>
+<p>文本摘要任務在信息檢索、新聞推送、報告生成等領域有著廣泛的應用。通過自動摘要，用戶可以快速獲取文本的核心信息，節省閱讀時間，提高信息處理效率。</p>
+<h3 id="138-機器翻譯"><a class="header" href="#138-機器翻譯">1.3.8 機器翻譯</a></h3>
+<p>機器翻譯（Machine Translation, MT）是 NLP 領域的一項核心任務，指使用計算機程序將一種自然語言（源語言）自動翻譯成另一種自然語言（目標語言）的過程。機器翻譯不僅涉及到詞彙的直接轉換，更重要的是要準確傳達源語言文本的語義、風格和文化背景等，使得翻譯結果在目標語言中自然、準確、流暢，以便跨越語言障礙，促進不同語言使用者之間的交流與理解。</p>
+<p>假設我們有一句中文：“今天天氣很好。”，我們想要將其翻譯成英文。</p>
+<pre><code>源語言：今天天氣很好。
+
+目標語言：The weather is very nice today.
+</code></pre>
+<p>在這個簡單的例子中，機器翻譯能夠準確地將中文句子轉換成英文，保持了原句的意義和結構。然而，在處理更長、更復雜的文本時，機器翻譯面臨的挑戰也會相應增加。為了提高機器翻譯的質量，研究者不斷探索新的方法和技術，如基於神經網絡的Seq2Seq模型、Transformer模型等，這些模型能夠學習到源語言和目標語言之間的複雜映射關係，從而實現更加準確和流暢的翻譯。</p>
+<h3 id="139-自動問答"><a class="header" href="#139-自動問答">1.3.9 自動問答</a></h3>
+<p>自動問答（Automatic Question Answering, QA）是 NLP 領域中的一個高級任務，旨在使計算機能夠理解自然語言提出的問題，並根據給定的數據源自動提供準確的答案。自動問答任務模擬了人類理解和回答問題的能力，涵蓋了從簡單的事實查詢到複雜的推理和解釋。自動問答系統的構建涉及多個NLP子任務，如信息檢索、文本理解、知識表示和推理等。</p>
+<p>自動問答大致可分為三類：檢索式問答（Retrieval-based QA）、知識庫問答（Knowledge-based QA）和社區問答（Community-based QA）。檢索式問答通過搜索引擎等方式從大量文本中檢索答案；知識庫問答通過結構化的知識庫來回答問題；社區問答則依賴於用戶生成的問答數據，如問答社區、論壇等。</p>
+<p>自動問答系統的開發和優化是一個持續的過程，隨著技術的進步和算法的改進，這些系統在準確性、理解能力和應用範圍上都有顯著的提升。通過結合不同類型的數據源和技術方法，自動問答系統正變得越來越智能，越來越能夠處理複雜和多樣化的問題。</p>
+<h2 id="14-文本表示的發展歷程"><a class="header" href="#14-文本表示的發展歷程">1.4 文本表示的發展歷程</a></h2>
+<p>文本表示的目的是將人類語言的自然形式轉化為計算機可以處理的形式，也就是將文本數據數字化，使計算機能夠對文本進行有效的分析和處理。文本表示是 NLP 領域中的一項基礎性和必要性工作，它直接影響甚至決定著 NLP 系統的質量和性能。</p>
+<p>在 NLP 中，文本表示涉及到將文本中的語言單位（如字、詞、短語、句子等）以及它們之間的關係和結構信息轉換為計算機能夠理解和操作的形式，例如向量、矩陣或其他數據結構。這樣的表示不僅需要保留足夠的語義信息，以便於後續的 NLP 任務，如文本分類、情感分析、機器翻譯等，還需要考慮計算效率和存儲效率。</p>
+<p>文本表示的發展歷程經歷了多個階段，從早期的基於規則的方法，到統計學習方法，再到當前的深度學習技術，文本表示技術不斷演進，為 NLP 的發展提供了強大的支持。</p>
+<h3 id="141-詞向量"><a class="header" href="#141-詞向量">1.4.1 詞向量</a></h3>
+<p>向量空間模型（Vector Space Model, VSM）是 NLP 領域中一個基礎且強大的文本表示方法，最早由哈佛大學Salton提出。向量空間模型通過將文本（包括單詞、句子、段落或整個文檔）轉換為高維空間中的向量來實現文本的數學化表示。在這個模型中，每個維度代表一個特徵項（例如，字、詞、詞組或短語），而向量中的每個元素值代表該特徵項在文本中的權重，這種權重通過特定的計算公式（如詞頻TF、逆文檔頻率TF-IDF等）來確定，反映了特徵項在文本中的重要程度。</p>
+<p>向量空間模型的應用極其廣泛，包括但不限於文本相似度計算、文本分類、信息檢索等自然語言處理任務。它將複雜的文本數據轉換為易於計算和分析的數學形式，使得文本的相似度計算和模式識別成為可能。此外，通過矩陣運算如特徵值計算、奇異值分解（singular value decomposition, SVD）等方法，可以優化文本向量表示，進一步提升處理效率和效果。</p>
+<p>然而，向量空間模型也存在很多問題。其中最主要的是數據稀疏性和維數災難問題，因為特徵項數量龐大導致向量維度極高，同時多數元素值為零。此外，由於模型基於特徵項之間的獨立性假設，忽略了文本中的結構信息，如詞序和上下文信息，限制了模型的表現力。特徵項的選擇和權重計算方法的不足也是向量空間模型需要解決的問題。</p>
+<p>VSM 方法詞向量：</p>
+<pre><code class="language-python"># "雍和宮的荷花很美"
+# 詞彙表大小：16384，句子包含詞彙：["雍和宮", "的", "荷花", "很", "美"] = 5個詞
+
+vector = [0, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ...]
+#                    ↑          ↑          ↑          ↑          ↑
+#      16384維中只有5個位置為1，其餘16379個位置為0
+# 實際有效維度：僅5維（非零維度）
+# 稀疏率：(16384-5)/16384 ≈ 99.97%
+</code></pre>
+<blockquote>
+<p>詞彙表是一個包含所有可能出現的詞語的集合。在向量空間模型中，每個詞對應詞彙表中的一個位置，通過這種方式可以將詞語轉換為向量表示。例如，如果詞彙表大小為 16384 ，那麼每個詞都會被表示為一個 16384 維的向量，其中只有該詞對應的位置為 1，其他位置都為 0。</p>
+</blockquote>
+<p>為了解決這些問題，研究者們對向量空間模型的研究主要集中在兩個方面：一是改進特徵表示方法，如藉助圖方法、主題方法等進行關鍵詞抽取；二是改進和優化特徵項權重的計算方法，可以在現有方法的基礎上進行融合計算或提出新的計算方法.</p>
+<h3 id="142-語言模型"><a class="header" href="#142-語言模型">1.4.2 語言模型</a></h3>
+<p>N-gram 模型是 NLP 領域中一種基於統計的語言模型，廣泛應用於語音識別、手寫識別、拼寫糾錯、機器翻譯和搜索引擎等眾多任務。N-gram模型的核心思想是基於馬爾可夫假設，即一個詞的出現概率僅依賴於它前面的N-1個詞。這裡的N代表連續出現單詞的數量，可以是任意正整數。例如，當N=1時，模型稱為unigram，僅考慮單個詞的概率；當N=2時，稱為bigram，考慮前一個詞來估計當前詞的概率；當N=3時，稱為trigram，考慮前兩個詞來估計第三個詞的概率，以此類推N-gram。</p>
+<p>N-gram模型通過條件概率鏈式規則來估計整個句子的概率。具體而言，對於給定的一個句子，模型會計算每個N-gram出現的條件概率，並將這些概率相乘以得到整個句子的概率。例如，對於句子“The quick brown fox”，作為trigram模型，我們會計算 $P("brown" | "The", "quick")$、$P("fox" | "quick", "brown")$等概率，並將它們相乘。</p>
+<p>N-gram的優點是實現簡單、容易理解，在許多任務中效果不錯。但當N較大時，會出現數據稀疏性問題。模型的參數空間會急劇增大，相同的N-gram序列出現的概率變得非常低，導致模型無法有效學習，模型泛化能力下降。此外，N-gram模型忽略了詞之間的範圍依賴關係，無法捕捉到句子中的複雜結構和語義信息。</p>
+<p>儘管存在侷限性，N-gram模型由於其簡單性和實用性，在許多 NLP 任務中仍然被廣泛使用。在某些應用中，結合N-gram模型和其他技術（如深度學習模型）可以獲得更好的性能。</p>
+<h3 id="143-word2vec"><a class="header" href="#143-word2vec">1.4.3 Word2Vec</a></h3>
+<p>Word2Vec是一種流行的詞嵌入（Word Embedding）技術，由Tomas Mikolov等人在2013年提出。它是一種基於神經網絡NNLM的語言模型，旨在通過學習詞與詞之間的上下文關係來生成詞的密集向量表示。Word2Vec的核心思想是利用詞在文本中的上下文信息來捕捉詞之間的語義關係，從而使得語義相似或相關的詞在向量空間中距離較近。</p>
+<p>Word2Vec模型主要有兩種架構：連續詞袋模型CBOW(Continuous Bag of Words)是根據目標詞上下文中的詞對應的詞向量, 計算並輸出目標詞的向量表示；Skip-Gram模型與CBOW模型相反, 是利用目標詞的向量表示計算上下文中的詞向量. 實踐驗證CBOW適用於小型數據集, 而Skip-Gram在大型語料中表現更好。</p>
+<p>相比於傳統的高維稀疏表示（如One-Hot編碼），Word2Vec生成的是低維（通常幾百維）的密集向量，有助於減少計算複雜度和存儲需求。Word2Vec模型能夠捕捉到詞與詞之間的語義關係，比如”國王“和“王后”在向量空間中的位置會比較接近，因為在大量文本中，它們通常會出現在相似的上下文中。Word2Vec模型也可以很好的泛化到未見過的詞，因為它是基於上下文信息學習的，而不是基於詞典。但由於CBOW/Skip-Gram模型是基於局部上下文的，無法捕捉到長距離的依賴關係，缺乏整體的詞與詞之間的關係，因此在一些複雜的語義任務上表現不佳。</p>
+<h3 id="144-elmo"><a class="header" href="#144-elmo">1.4.4 ELMo</a></h3>
+<p>ELMo（Embeddings from Language Models）實現了一詞多義、靜態詞向量到動態詞向量的跨越式轉變。首先在大型語料庫上訓練語言模型，得到詞向量模型，然後在特定任務上對模型進行微調，得到更適合該任務的詞向量，ELMo首次將預訓練思想引入到詞向量的生成中，使用雙向LSTM結構，能夠捕捉到詞彙的上下文信息，生成更加豐富和準確的詞向量表示。</p>
+<p>ELMo採用典型的兩階段過程: 第1個階段是利用語言模型進行預訓練; 第2個階段是在做特定任務時, 從預訓練網絡中提取對應單詞的詞向量作為新特徵補充到下游任務中。基於RNN的LSTM模型訓練時間長, 特徵提取是ELMo模型優化和提升的關鍵。</p>
+<p>ELMo模型的主要優勢在於其能夠捕捉到詞彙的多義性和上下文信息，生成的詞向量更加豐富和準確，適用於多種 NLP 任務。然而，ELMo模型也存在一些問題，如模型複雜度高、訓練時間長、計算資源消耗大等。</p>
+<h2 id="參考文獻"><a class="header" href="#參考文獻">參考文獻</a></h2>
+<p>[1] Tomas Mikolov, Ilya Sutskever, Kai Chen, Greg Corrado, Jeffrey Dean. (2013). <em>Distributed Representations of Words and Phrases and their Compositionality.</em> arXiv preprint arXiv:1310.4546.</p>
+<p>[2] Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova. (2019). BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. arXiv preprint arXiv:1810.04805.</p>
+<p>[3] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin. (2023). <em>Attention Is All You Need.</em> arXiv preprint arXiv:1706.03762.</p>
+<p>[4] Malek Hajjem, Chiraz Latiri. (2017). <em>Combining IR and LDA Topic Modeling for Filtering Microblogs.</em> Procedia Computer Science, 112, 761–770. https://doi.org/10.1016/j.procs.2017.08.166.</p>
+<p>[5] Matthew E. Peters, Mark Neumann, Mohit Iyyer, Matt Gardner, Christopher Clark, Kenton Lee, Luke Zettlemoyer. (2018). <em>Deep contextualized word representations.</em> arXiv preprint arXiv:1802.05365.</p>
+<p>[6] Salton, G., Wong, A., Yang, C. S. (1975). <em>A vector space model for automatic indexing.</em> Communications of the ACM, 18(11), 613–620. https://doi.org/10.1145/361219.361220.</p>
+<p>[7] 趙京勝,宋夢雪,高祥,等.自然語言處理中的文本表示研究[J].軟件學報,2022,33(01):102-128.DOI:10.13328/j.cnki.jos.006304.</p>
+<p>[8] 中文信息處理發展報告（2016）前言[C]//中文信息處理發展報告（2016）.中國中文信息學會;,2016:2-3.DOI:10.26914/c.cnkihy.2016.003326.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../前言.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../chapter2/第二章 Transformer架构.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../前言.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../chapter2/第二章 Transformer架构.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

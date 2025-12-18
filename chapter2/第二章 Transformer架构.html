@@ -1,0 +1,930 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第二章 Transformer 架構 - Happy-LLM</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="../highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="../tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Happy-LLM</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/datawhalechina/happy-llm" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="第二章-transformer-架構"><a class="header" href="#第二章-transformer-架構">第二章 Transformer 架構</a></h1>
+<h2 id="21-注意力機制"><a class="header" href="#21-注意力機制">2.1 注意力機制</a></h2>
+<h3 id="211-什麼是注意力機制"><a class="header" href="#211-什麼是注意力機制">2.1.1 什麼是注意力機制</a></h3>
+<p>隨著 NLP 從統計機器學習向深度學習邁進，作為 NLP 核心問題的文本表示方法也逐漸從統計學習向深度學習邁進。正如我們在第一章所介紹的，文本表示從最初的通過統計學習模型進行計算的向量空間模型、語言模型，通過 Word2Vec 的單層神經網絡進入到通過神經網絡學習文本表示的時代。但是，從 計算機視覺（Computer Vision，CV）為起源發展起來的神經網絡，其核心架構有三種：</p>
+<ul>
+<li>全連接神經網絡（Feedforward Neural Network，FNN），即每一層的神經元都和上下兩層的每一個神經元完全連接，如圖2.1所示:</li>
+</ul>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/1-0.png" alt="圖片描述" width="90%"/>
+  <p>圖2.1 全連接神經網絡</p>
+</div>
+<ul>
+<li>卷積神經網絡（Convolutional Neural Network，CNN），即訓練參數量遠小於全連接神經網絡的卷積層來進行特徵提取和學習，如圖2.2所示:</li>
+</ul>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/1-1.png" alt="圖片描述" width="90%"/>
+  <p>圖2.2 卷積神經網絡</p>
+</div>
+<ul>
+<li>循環神經網絡（Recurrent Neural Network，RNN），能夠使用歷史信息作為輸入、包含環和自重複的網絡，如圖2.3所示:</li>
+</ul>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/1-2.png" alt="圖片描述" width="90%"/>
+  <p>圖2.3 循環神經網絡</p>
+</div>
+<p>由於 NLP 任務所需要處理的文本往往是序列，因此專用於處理序列、時序數據的 RNN 往往能夠在 NLP 任務上取得最優的效果。事實上，在注意力機制橫空出世之前，RNN 以及 RNN 的衍生架構 LSTM 是 NLP 領域當之無愧的霸主。例如，我們在第一章講到過的開創了預訓練思想的文本表示模型 ELMo，就是使用的雙向 LSTM 作為網絡架構。</p>
+<p>但 RNN 及 LSTM 雖然具有捕捉時序信息、適合序列生成的優點，卻有兩個難以彌補的缺陷：</p>
+<ol>
+<li>
+<p>序列依序計算的模式能夠很好地模擬時序信息，但限制了計算機並行計算的能力。由於序列需要依次輸入、依序計算，圖形處理器（Graphics Processing Unit，GPU）並行計算的能力受到了極大限制，導致 RNN 為基礎架構的模型雖然參數量不算特別大，但計算時間成本卻很高；</p>
+</li>
+<li>
+<p>RNN 難以捕捉長序列的相關關係。在 RNN 架構中，距離越遠的輸入之間的關係就越難被捕捉，同時 RNN 需要將整個序列讀入內存依次計算，也限制了序列的長度。雖然 LSTM 中通過門機制對此進行了一定優化，但對於較遠距離相關關係的捕捉，RNN 依舊是不如人意的。</p>
+</li>
+</ol>
+<p>針對這樣的問題，Vaswani 等學者參考了在 CV 領域被提出、被經常融入到 RNN 中使用的注意力機制（Attention）（注意，雖然注意力機制在 NLP 被髮揚光大，但其確實是在 CV 領域被提出的），創新性地搭建了完全由注意力機制構成的神經網絡——Transformer，也就是大語言模型（Large Language Model，LLM）的鼻祖及核心架構，從而讓注意力機制一躍成為深度學習最核心的架構之一。</p>
+<p>那麼，究竟什麼是注意力機制？</p>
+<p>注意力機制最先源於計算機視覺領域，其核心思想為當我們關注一張圖片，我們往往無需看清楚全部內容而僅將注意力集中在重點部分即可。而在自然語言處理領域，我們往往也可以通過將重點注意力集中在一個或幾個 token，從而取得更高效高質的計算效果。</p>
+<p>注意力機制有三個核心變量：<strong>Query</strong>（查詢值）、<strong>Key</strong>（鍵值）和 <strong>Value</strong>（真值）。我們可以通過一個案例來理解每一個變量所代表的含義。例如，當我們有一篇新聞報道，我們想要找到這個報道的時間，那麼，我們的 Query 可以是類似於“時間”、“日期”一類的向量（為了便於理解，此處使用文本來表示，但其實際是稠密的向量），Key 和 Value 會是整個文本。通過對 Query 和 Key 進行運算我們可以得到一個權重，這個權重其實反映了從 Query 出發，對文本每一個 token 應該分佈的注意力相對大小。通過把權重和 Value 進行運算，得到的最後結果就是從 Query 出發計算整個文本注意力得到的結果。</p>
+<p>​具體而言，注意力機制的特點是通過計算 <strong>Query</strong> 與<strong>Key</strong>的相關性為真值加權求和，從而擬合序列中每個詞同其他詞的相關關係。</p>
+<h3 id="212-深入理解注意力機制"><a class="header" href="#212-深入理解注意力機制">2.1.2 深入理解注意力機制</a></h3>
+<p>剛剛我們說到，注意力機制有三個核心變量：查詢值 Query，鍵值 Key 和 真值 Value。接下來我們以字典為例，逐步分析注意力機制的計算公式是如何得到的，從而幫助讀者深入理解注意力機制。首先，我們有這樣一個字典：</p>
+<pre><code class="language-json">{
+    "apple":10,
+    "banana":5,
+    "chair":2
+}
+</code></pre>
+<p>此時，字典的鍵就是注意力機制中的鍵值 Key，而字典的值就是真值 Value。字典支持我們進行精確的字符串匹配，例如，如果我們想要查找的值也就是查詢值 Query 為“apple”，那麼我們可以直接通過將 Query 與 Key 做匹配來得到對應的 Value。</p>
+<p>但是，如果我們想要匹配的 Query 是一個包含多個 Key 的概念呢？例如，我們想要查找“fruit”，此時，我們應該將 apple 和 banana 都匹配到，但不能匹配到 chair。因此，我們往往會選擇將 Key 對應的 Value 進行組合得到最終的 Value。</p>
+<p>例如，當我們的 Query 為“fruit”，我們可以分別給三個 Key 賦予如下的權重：</p>
+<pre><code class="language-json">{
+    "apple":0.6,
+    "banana":0.4,
+    "chair":0
+}
+</code></pre>
+<p>那麼，我們最終查詢到的值應該是：</p>
+<p>$$
+value = 0.6 * 10 + 0.4 * 5 + 0 * 2 = 8
+$$</p>
+<p>給不同 Key 所賦予的不同權重，就是我們所說的注意力分數，也就是為了查詢到 Query，我們應該賦予給每一個 Key 多少注意力。但是，如何針對每一個 Query，計算出對應的注意力分數呢？從直觀上講，我們可以認為 Key 與 Query 相關性越高，則其所應該賦予的注意力權重就越大。但是，我們如何能夠找到一個合理的、能夠計算出正確的注意力分數的方法呢？</p>
+<p>在第一章中，我們有提到詞向量的概念。通過合理的訓練擬合，詞向量能夠表徵語義信息，從而讓語義相近的詞在向量空間中距離更近，語義較遠的詞在向量空間中距離更遠。我們往往用歐式距離來衡量詞向量的相似性，但我們同樣也可以用點積來進行度量：</p>
+<p>$$
+v·w = \sum_{i}v_iw_i
+$$</p>
+<p>根據詞向量的定義，語義相似的兩個詞對應的詞向量的點積應該大於0，而語義不相似的詞向量點積應該小於0。</p>
+<p>那麼，我們就可以用點積來計算詞之間的相似度。假設我們的 Query 為“fruit”，對應的詞向量為 $q$ ；我們的 Key 對應的詞向量為 $k = [v_{apple} v_{banana} v_{chair}]$ ,則我們可以計算 Query 和每一個鍵的相似程度：</p>
+<p>$$
+x = qK^T
+$$</p>
+<p>此處的 K 即為將所有 Key 對應的詞向量堆疊形成的矩陣。基於矩陣乘法的定義，x 即為 q 與每一個 k 值的點積。現在我們得到的 x 即反映了 Query 和每一個 Key 的相似程度，我們再通過一個 Softmax 層將其轉化為和為 1 的權重：</p>
+<p>$$
+\text{softmax}(x)<em>i = \frac{e^{xi}}{\sum</em>{j}e^{x_j}}
+$$</p>
+<p>這樣，得到的向量就能夠反映 Query 和每一個 Key 的相似程度，同時又相加權重為 1，也就是我們的注意力分數了。最後，我們再將得到的注意力分數和值向量做對應乘積即可。根據上述過程，我們就可以得到注意力機制計算的基本公式：</p>
+<p>$$
+attention(Q,K,V) = softmax(qK^T)v
+$$</p>
+<p>不過，此時的值還是一個標量，同時，我們此次只查詢了一個 Query。我們可以將值轉化為維度為 $d_v$ 的向量，同時一次性查詢多個 Query，同樣將多個 Query 對應的詞向量堆疊在一起形成矩陣 Q，得到公式：</p>
+<p>$$
+attention(Q,K,V) = softmax(QK^T)V
+$$</p>
+<p>目前，我們離標準的注意力機制公式還差最後一步。在上一個公式中，如果 Q 和 K 對應的維度 $d_k$ 比較大，softmax 放縮時就非常容易受影響，使不同值之間的差異較大，從而影響梯度的穩定性。因此，我們要將 Q 和 K 乘積的結果做一個放縮：</p>
+<p>$$
+attention(Q,K,V) = softmax(\frac{QK^T}{\sqrt{d_k}})V
+$$</p>
+<p>這也就是注意力機制的核心計算公式了。</p>
+<h3 id="213-注意力機制的實現"><a class="header" href="#213-注意力機制的實現">2.1.3 注意力機制的實現</a></h3>
+<p>基於上文，我們可以很簡單地使用 Pytorch 來實現注意力機制的代碼：</p>
+<pre><code class="language-python">'''注意力計算函數'''
+def attention(query, key, value, dropout=None):
+    '''
+    args:
+    query: 查詢值矩陣
+    key: 鍵值矩陣
+    value: 真值矩陣
+    '''
+    # 獲取鍵向量的維度，鍵向量的維度和值向量的維度相同
+    d_k = query.size(-1) 
+    # 計算Q與K的內積併除以根號dk
+    # transpose——相當於轉置
+    scores = torch.matmul(query, key.transpose(-2, -1)) / math.sqrt(d_k)
+    # Softmax
+    p_attn = scores.softmax(dim=-1)
+    if dropout is not None:
+        p_attn = dropout(p_attn)
+        # 採樣
+     # 根據計算結果對value進行加權求和
+    return torch.matmul(p_attn, value), p_attn
+
+</code></pre>
+<p>注意，在上文代碼中，我們假設輸入的 q、k、v 是已經經過轉化的詞向量矩陣，也就是公式中的 Q、K、V。我們僅需要通過上述幾行代碼，就可以實現核心的注意力機制計算。</p>
+<h3 id="214-自注意力"><a class="header" href="#214-自注意力">2.1.4 自注意力</a></h3>
+<p>根據上文的分析，我們可以發現，注意力機制的本質是對兩段序列的元素依次進行相似度計算，尋找出一個序列的每個元素對另一個序列的每個元素的相關度，然後基於相關度進行加權，即分配注意力。而這兩段序列即是我們計算過程中 Q、K、V 的來源。</p>
+<p>但是，在我們的實際應用中，我們往往只需要計算 Query 和 Key 之間的注意力結果，很少存在額外的真值 Value。也就是說，我們其實只需要擬合兩個文本序列。​在經典的 注意力機制中，Q 往往來自於一個序列，K 與 V 來自於另一個序列，都通過參數矩陣計算得到，從而可以擬合這兩個序列之間的關係。例如在 Transformer 的 Decoder 結構中，Q 來自於 Decoder 的輸入，K 與 V 來自於 Encoder 的輸出，從而擬合了編碼信息與歷史信息之間的關係，便於綜合這兩種信息實現未來的預測。</p>
+<p>​但在 Transformer 的 Encoder 結構中，使用的是 注意力機制的變種 —— 自注意力（self-attention，自注意力）機制。所謂自注意力，即是計算本身序列中每個元素對其他元素的注意力分佈，即在計算過程中，Q、K、V 都由同一個輸入通過不同的參數矩陣計算得到。在 Encoder 中，Q、K、V 分別是輸入對參數矩陣 $W_q、W_k、W_v$ 做積得到，從而擬合輸入語句中每一個 token 對其他所有 token 的關係。</p>
+<p>通過自注意力機制，我們可以找到一段文本中每一個 token 與其他所有 token 的相關關係大小，從而建模文本之間的依賴關係。​在代碼中的實現，self-attention 機制其實是通過給 Q、K、V 的輸入傳入同一個參數實現的：</p>
+<pre><code class="language-python"># attention 為上文定義的注意力計算函數
+attention(x, x, x)
+</code></pre>
+<h3 id="215-掩碼自注意力"><a class="header" href="#215-掩碼自注意力">2.1.5 掩碼自注意力</a></h3>
+<p>掩碼自注意力，即 Mask Self-Attention，是指使用注意力掩碼的自注意力機制。掩碼的作用是遮蔽一些特定位置的 token，模型在學習的過程中，會忽略掉被遮蔽的 token。</p>
+<p>使用注意力掩碼的核心動機是讓模型只能使用歷史信息進行預測而不能看到未來信息。使用注意力機制的 Transformer 模型也是通過類似於 n-gram 的語言模型任務來學習的，也就是對一個文本序列，不斷根據之前的 token 來預測下一個 token，直到將整個文本序列補全。</p>
+<p>例如，如果待學習的文本序列是 【BOS】I like you【EOS】，那麼，模型會按如下順序進行預測和學習：</p>
+<pre><code>Step 1：輸入 【BOS】，輸出 I
+Step 2：輸入 【BOS】I，輸出 like
+Step 3：輸入 【BOS】I like，輸出 you
+Step 4：輸入 【BOS】I like you，輸出 【EOS】
+</code></pre>
+<p>理論上來說，只要學習的語料足夠多，通過上述的過程，模型可以學會任意一種文本序列的建模方式，也就是可以對任意的文本進行補全。</p>
+<p>但是，我們可以發現，上述過程是一個串行的過程，也就是需要先完成 Step 1，才能做 Step 2，接下來逐步完成整個序列的補全。我們在一開始就說過，Transformer 相對於 RNN 的核心優勢之一即在於其可以並行計算，具有更高的計算效率。如果對於每一個訓練語料，模型都需要串行完成上述過程才能完成學習，那麼很明顯沒有做到並行計算，計算效率很低。</p>
+<p>針對這個問題，Transformer 就提出了掩碼自注意力的方法。掩碼自注意力會生成一串掩碼，來遮蔽未來信息。例如，我們待學習的文本序列仍然是 【BOS】I like you【EOS】，我們使用的注意力掩碼是【MASK】，那麼模型的輸入為：</p>
+<pre><code>&lt;BOS&gt; 【MASK】【MASK】【MASK】【MASK】
+&lt;BOS&gt;    I   【MASK】 【MASK】【MASK】
+&lt;BOS&gt;    I     like  【MASK】【MASK】
+&lt;BOS&gt;    I     like    you  【MASK】
+&lt;BOS&gt;    I     like    you   &lt;/EOS&gt;
+</code></pre>
+<p>在每一行輸入中，模型仍然是隻看到前面的 token，預測下一個 token。但是注意，上述輸入不再是串行的過程，而可以一起並行地輸入到模型中，模型只需要每一個樣本根據未被遮蔽的 token 來預測下一個 token 即可，從而實現了並行的語言模型。</p>
+<p>觀察上述的掩碼，我們可以發現其實則是一個和文本序列等長的上三角矩陣。我們可以簡單地通過創建一個和輸入同等長度的上三角矩陣作為注意力掩碼，再使用掩碼來遮蔽掉輸入即可。也就是說，當輸入維度為 （batch_size, seq_len, hidden_size）時，我們的 Mask 矩陣維度一般為 (1, seq_len, seq_len)（通過廣播實現同一個 batch 中不同樣本的計算）。</p>
+<p>在具體實現中，我們通過以下代碼生成 Mask 矩陣：</p>
+<pre><code class="language-python"># 創建一個上三角矩陣，用於遮蔽未來信息。
+# 先通過 full 函數創建一個 1 * seq_len * seq_len 的矩陣
+mask = torch.full((1, args.max_seq_len, args.max_seq_len), float("-inf"))
+# triu 函數的功能是創建一個上三角矩陣
+mask = torch.triu(mask, diagonal=1)
+</code></pre>
+<p>生成的 Mask 矩陣會是一個上三角矩陣，上三角位置的元素均為 -inf，其他位置的元素置為0。</p>
+<p>在注意力計算時，我們會將計算得到的注意力分數與這個掩碼做和，再進行 Softmax 操作：</p>
+<pre><code class="language-python"># 此處的 scores 為計算得到的注意力分數，mask 為上文生成的掩碼矩陣
+scores = scores + mask[:, :seqlen, :seqlen]
+scores = F.softmax(scores.float(), dim=-1).type_as(xq)
+</code></pre>
+<p>通過做求和，上三角區域（也就是應該被遮蔽的 token 對應的位置）的注意力分數結果都變成了 <code>-inf</code>，而下三角區域的分數不變。再做 Softmax 操作，<code>-inf</code> 的值在經過 Softmax 之後會被置為 0，從而忽略了上三角區域計算的注意力分數，從而實現了注意力遮蔽。</p>
+<h3 id="216-多頭注意力"><a class="header" href="#216-多頭注意力">2.1.6 多頭注意力</a></h3>
+<p>注意力機制可以實現並行化與長期依賴關係擬合，但一次注意力計算只能擬合一種相關關係，單一的注意力機制很難全面擬合語句序列裡的相關關係。因此 Transformer 使用了多頭注意力機制（Multi-Head Attention），即同時對一個語料進行多次注意力計算，每次注意力計算都能擬合不同的關係，將最後的多次結果拼接起來作為最後的輸出，即可更全面深入地擬合語言信息。</p>
+<p>在原論文中，作者也通過實驗證實，多頭注意力計算中，每個不同的注意力頭能夠擬合語句中的不同信息，如圖2.4所示：</p>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/1-3.jpeg" alt="圖片描述" width="90%"/>
+  <p>圖2.4 多頭注意力機制</p>
+</div>
+<p>​上層與下層分別是兩個注意力頭對同一段語句序列進行自注意力計算的結果，可以看到，對於不同的注意力頭，能夠擬合不同層次的相關信息。通過多個注意力頭同時計算，能夠更全面地擬合語句關係。</p>
+<p>事實上，所謂的多頭注意力機制其實就是將原始的輸入序列進行多組的自注意力處理；然後再將每一組得到的自注意力結果拼接起來，再通過一個線性層進行處理，得到最終的輸出。我們用公式可以表示為：</p>
+<p>$$
+\mathrm{MultiHead}(Q, K, V) = \mathrm{Concat}(\mathrm{head_1}, ...,
+\mathrm{head_h})W^O    \
+\text{where}~\mathrm{head_i} = \mathrm{Attention}(QW^Q_i, KW^K_i, VW^V_i)
+$$</p>
+<p>其最直觀的代碼實現並不複雜，即 n 個頭就有 n 組3個參數矩陣，每一組進行同樣的注意力計算，但由於是不同的參數矩陣從而通過反向傳播實現了不同的注意力結果，然後將 n 個結果拼接起來輸出即可。</p>
+<p>但上述實現時空複雜度均較高，我們可以通過矩陣運算巧妙地實現並行的多頭計算，其核心邏輯在於使用三個組合矩陣來代替了n個參數矩陣的組合，也就是矩陣內積再拼接其實等同於拼接矩陣再內積。具體實現可以參考下列代碼：</p>
+<pre><code class="language-python">import torch.nn as nn
+import torch
+
+'''多頭自注意力計算模塊'''
+class MultiHeadAttention(nn.Module):
+
+    def __init__(self, args: ModelArgs, is_causal=False):
+        # 構造函數
+        # args: 配置對象
+        super().__init__()
+        # 隱藏層維度必須是頭數的整數倍，因為後面我們會將輸入拆成頭數個矩陣
+        assert args.dim % args.n_heads == 0
+        # 每個頭的維度，等於模型維度除以頭的總數。
+        self.head_dim = args.dim // args.n_heads
+        self.n_heads = args.n_heads
+
+        # Wq, Wk, Wv 參數矩陣，每個參數矩陣為 n_embd x dim
+        # 這裡通過三個組合矩陣來代替了n個參數矩陣的組合，其邏輯在於矩陣內積再拼接其實等同於拼接矩陣再內積，
+        # 不理解的讀者可以自行模擬一下，每一個線性層其實相當於n個參數矩陣的拼接
+        self.wq = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
+        self.wk = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
+        self.wv = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
+        # 輸出權重矩陣，維度為 dim x dim（head_dim = dim / n_heads）
+        self.wo = nn.Linear(self.n_heads * self.head_dim, args.dim, bias=False)
+        # 注意力的 dropout
+        self.attn_dropout = nn.Dropout(args.dropout)
+        # 殘差連接的 dropout
+        self.resid_dropout = nn.Dropout(args.dropout)
+        self.is_causal = is_causal
+
+        # 創建一個上三角矩陣，用於遮蔽未來信息
+        # 注意，因為是多頭注意力，Mask 矩陣比之前我們定義的多一個維度
+        if is_causal:
+            mask = torch.full((1, 1, args.max_seq_len, args.max_seq_len), float("-inf"))
+            mask = torch.triu(mask, diagonal=1)
+            # 註冊為模型的緩衝區
+            self.register_buffer("mask", mask)
+
+    def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor):
+
+        # 獲取批次大小和序列長度，[batch_size, seq_len, dim]
+        bsz, seqlen, _ = q.shape
+
+        # 計算查詢（Q）、鍵（K）、值（V）,輸入通過參數矩陣層，維度為 (B, T, n_embed) x (n_embed, dim) -&gt; (B, T, dim)
+        xq, xk, xv = self.wq(q), self.wk(k), self.wv(v)
+
+        # 將 Q、K、V 拆分成多頭，維度為 (B, T, n_head, dim // n_head)，然後交換維度，變成 (B, n_head, T, dim // n_head)
+        # 因為在注意力計算中我們是取了後兩個維度參與計算
+        # 為什麼要先按B*T*n_head*C//n_head展開再互換1、2維度而不是直接按注意力輸入展開，是因為view的展開方式是直接把輸入全部排開，
+        # 然後按要求構造，可以發現只有上述操作能夠實現我們將每個頭對應部分取出來的目標
+        xq = xq.view(bsz, seqlen, self.n_heads, self.head_dim)
+        xk = xk.view(bsz, seqlen, self.n_heads, self.head_dim)
+        xv = xv.view(bsz, seqlen, self.n_heads, self.head_dim)
+        xq = xq.transpose(1, 2)
+        xk = xk.transpose(1, 2)
+        xv = xv.transpose(1, 2)
+
+        # 注意力計算
+        # 計算 QK^T / sqrt(d_k)，維度為 (B, nh, T, hs) x (B, nh, hs, T) -&gt; (B, nh, T, T)
+        scores = torch.matmul(xq, xk.transpose(2, 3)) / math.sqrt(self.head_dim)
+        # 掩碼自注意力必須有注意力掩碼
+        if self.is_causal:
+            assert hasattr(self, 'mask')
+            # 這裡截取到序列長度，因為有些序列可能比 max_seq_len 短
+            scores = scores + self.mask[:, :, :seqlen, :seqlen]
+        # 計算 softmax，維度為 (B, nh, T, T)
+        scores = F.softmax(scores.float(), dim=-1).type_as(xq)
+        # 做 Dropout
+        scores = self.attn_dropout(scores)
+        # V * Score，維度為(B, nh, T, T) x (B, nh, T, hs) -&gt; (B, nh, T, hs)
+        output = torch.matmul(scores, xv)
+
+        # 恢復時間維度併合並頭。
+        # 將多頭的結果拼接起來, 先交換維度為 (B, T, n_head, dim // n_head)，再拼接成 (B, T, n_head * dim // n_head)
+        # contiguous 函數用於重新開闢一塊新內存存儲，因為Pytorch設置先transpose再view會報錯，
+        # 因為view直接基於底層存儲得到，然而transpose並不會改變底層存儲，因此需要額外存儲
+        output = output.transpose(1, 2).contiguous().view(bsz, seqlen, -1)
+
+        # 最終投影回殘差流。
+        output = self.wo(output)
+        output = self.resid_dropout(output)
+        return output
+</code></pre>
+<h2 id="22-encoder-decoder"><a class="header" href="#22-encoder-decoder">2.2 Encoder-Decoder</a></h2>
+<p>在上一節，我們詳細介紹了 Transformer 的核心——注意力機制。在《Attention is All You Need》一文中，作者通過僅使用注意力機制而拋棄傳統的 RNN、CNN 架構搭建出 Transformer 模型，從而帶來了 NLP 領域的大變革。在 Transformer 中，使用注意力機制的是其兩個核心組件——Encoder（編碼器）和 Decoder（解碼器）。事實上，後續基於 Transformer 架構而來的預訓練語言模型基本都是對 Encoder-Decoder 部分進行改進來構建新的模型架構，例如只使用 Encoder 的 BERT、只使用 Decoder 的 GPT 等。</p>
+<p>在本節中，我們將以上一節所介紹的 注意力機制為基礎，從 Transformer 所針對的 Seq2Seq 任務出發，解析 Transformer 的 Encoder-Decoder 結構。</p>
+<h3 id="221-seq2seq-模型"><a class="header" href="#221-seq2seq-模型">2.2.1 Seq2Seq 模型</a></h3>
+<p>Seq2Seq，即序列到序列，是一種經典 NLP 任務。具體而言，是指模型輸入的是一個自然語言序列 $input = (x_1, x_2, x_3...x_n)$ ，輸出的是一個可能不等長的自然語言序列 $output = (y_1, y_2, y_3...y_m)$ 。事實上，Seq2Seq 是 NLP 最經典的任務，幾乎所有的 NLP 任務都可以視為 Seq2Seq 任務。例如文本分類任務，可以視為輸出長度為 1 的目標序列（如在上式中 $m$ = 1）；詞性標註任務，可以視為輸出與輸入序列等長的目標序列（如在上式中 $m$ = $n$ ）。</p>
+<p>機器翻譯任務即是一個經典的 Seq2Seq 任務，例如，我們的輸入可能是“今天天氣真好”，輸出是“Today is a good day.”。Transformer 是一個經典的 Seq2Seq 模型，即模型的輸入為文本序列，輸出為另一個文本序列。事實上，Transformer 一開始正是應用在機器翻譯任務上的。</p>
+<p>對於 Seq2Seq 任務，一般的思路是對自然語言序列進行編碼再解碼。所謂編碼，就是將輸入的自然語言序列通過隱藏層編碼成能夠表徵語義的向量（或矩陣），可以簡單理解為更復雜的詞向量表示。而解碼，就是對輸入的自然語言序列編碼得到的向量或矩陣通過隱藏層輸出，再解碼成對應的自然語言目標序列。通過編碼再解碼，就可以實現 Seq2Seq 任務。</p>
+<p>Transformer 中的 Encoder，就是用於上述的編碼過程；Decoder 則用於上述的解碼過程。Transformer 結構，如圖2.5所示：</p>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/2-0.jpg" alt="圖片描述" width="90%"/>
+  <p>圖2.5 編碼器-解碼器結構</p>
+</div>
+<p>Transformer 由 Encoder 和 Decoder 組成，每一個 Encoder（Decoder）又由 6個 Encoder（Decoder）Layer 組成。輸入源序列會進入 Encoder 進行編碼，到 Encoder Layer 的最頂層再將編碼結果輸出給 Decoder Layer 的每一層，通過 Decoder 解碼後就可以得到輸出目標序列了。</p>
+<p>接下來，我們將首先介紹 Encoder 和 Decoder 內部傳統神經網絡的經典結構——前饋神經網絡（FNN）、層歸一化（Layer Norm）和殘差連接（Residual Connection），然後進一步分析 Encoder 和 Decoder 的內部結構。</p>
+<h3 id="222-前饋神經網絡"><a class="header" href="#222-前饋神經網絡">2.2.2 前饋神經網絡</a></h3>
+<p>前饋神經網絡（Feed Forward Neural Network，下簡稱 FNN），也就是我們在上一節提過的每一層的神經元都和上下兩層的每一個神經元完全連接的網絡結構。每一個 Encoder Layer 都包含一個上文講的注意力機制和一個前饋神經網絡。前饋神經網絡的實現是較為簡單的：</p>
+<pre><code class="language-python">class MLP(nn.Module):
+    '''前饋神經網絡'''
+    def __init__(self, dim: int, hidden_dim: int, dropout: float):
+        super().__init__()
+        # 定義第一層線性變換，從輸入維度到隱藏維度
+        self.w1 = nn.Linear(dim, hidden_dim, bias=False)
+        # 定義第二層線性變換，從隱藏維度到輸入維度
+        self.w2 = nn.Linear(hidden_dim, dim, bias=False)
+        # 定義dropout層，用於防止過擬合
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        # 前向傳播函數
+        # 首先，輸入x通過第一層線性變換和RELU激活函數
+        # 最後，通過第二層線性變換和dropout層
+        return self.dropout(self.w2(F.relu(self.w1(x))))
+    
+</code></pre>
+<p>注意，Transformer 的前饋神經網絡是由兩個線性層中間加一個 RELU 激活函數組成的，以及前饋神經網絡還加入了一個 Dropout 層來防止過擬合。</p>
+<h3 id="223-層歸一化"><a class="header" href="#223-層歸一化">2.2.3 層歸一化</a></h3>
+<p>層歸一化，也就是 Layer Norm，是深度學習中經典的歸一化操作。神經網絡主流的歸一化一般有兩種，批歸一化（Batch Norm）和層歸一化（Layer Norm）。</p>
+<p>歸一化核心是為了讓不同層輸入的取值範圍或者分佈能夠比較一致。由於深度神經網絡中每一層的輸入都是上一層的輸出，因此多層傳遞下，對網絡中較高的層，之前的所有神經層的參數變化會導致其輸入的分佈發生較大的改變。也就是說，隨著神經網絡參數的更新，各層的輸出分佈是不相同的，且差異會隨著網絡深度的增大而增大。但是，需要預測的條件分佈始終是相同的，從而也就造成了預測的誤差。</p>
+<p>因此，在深度神經網絡中，往往需要歸一化操作，將每一層的輸入都歸一化成標準正態分佈。批歸一化是指在一個 mini-batch 上進行歸一化，相當於對一個 batch 對樣本拆分出來一部分，首先計算樣本的均值：</p>
+<p>$$
+\mu_j = \frac{1}{m}\sum^{m}_{i=1}Z_j^{i}
+$$</p>
+<p>其中， $Z_j^{i}$ 是樣本 i 在第 j 個維度上的值，m 就是 mini-batch 的大小。</p>
+<p>再計算樣本的方差：</p>
+<p>$$
+\sigma^2 = \frac{1}{m}\sum^{m}_{i=1}(Z_j^i - \mu_j)^2
+$$</p>
+<p>最後，對每個樣本的值減去均值再除以標準差來將這一個 mini-batch 的樣本的分佈轉化為標準正態分佈：</p>
+<p>$$
+\widetilde{Z_j} = \frac{Z_j - \mu_j}{\sqrt{\sigma^2 + \epsilon}}
+$$</p>
+<p>此處加上 $\epsilon$ 這一極小量是為了避免分母為0。</p>
+<p>但是，批歸一化存在一些缺陷，例如：</p>
+<ul>
+<li>當顯存有限，mini-batch 較小時，Batch Norm 取的樣本的均值和方差不能反映全局的統計分佈信息，從而導致效果變差；</li>
+<li>對於在時間維度展開的 RNN，不同句子的同一分佈大概率不同，所以 Batch Norm 的歸一化會失去意義；</li>
+<li>在訓練時，Batch Norm 需要保存每個 step 的統計信息（均值和方差）。在測試時，由於變長句子的特性，測試集可能出現比訓練集更長的句子，所以對於後面位置的 step，是沒有訓練的統計量使用的；</li>
+<li>應用 Batch Norm，每個 step 都需要去保存和計算 batch 統計量，耗時又耗力</li>
+</ul>
+<p>因此，出現了在深度神經網絡中更常用、效果更好的層歸一化（Layer Norm）。相較於 Batch Norm 在每一層統計所有樣本的均值和方差，Layer Norm 在每個樣本上計算其所有層的均值和方差，從而使每個樣本的分佈達到穩定。Layer Norm 的歸一化方式其實和 Batch Norm 是完全一樣的，只是統計統計量的維度不同。</p>
+<p>基於上述進行歸一化的公式，我們可以簡單地實現一個 Layer Norm 層：</p>
+<pre><code class="language-python">class LayerNorm(nn.Module):
+    ''' Layer Norm 層'''
+    def __init__(self, features, eps=1e-6):
+	super().__init__()
+    # 線性矩陣做映射
+	self.a_2 = nn.Parameter(torch.ones(features))
+	self.b_2 = nn.Parameter(torch.zeros(features))
+	self.eps = eps
+	
+    def forward(self, x):
+	# 在統計每個樣本所有維度的值，求均值和方差
+	mean = x.mean(-1, keepdim=True) # mean: [bsz, max_len, 1]
+	std = x.std(-1, keepdim=True) # std: [bsz, max_len, 1]
+    # 注意這裡也在最後一個維度發生了廣播
+	return self.a_2 * (x - mean) / (std + self.eps) + self.b_2
+</code></pre>
+<p>注意，在我們上文實現的 Layer Norm 層中，有兩個線性矩陣進行映射。</p>
+<h3 id="224-殘差連接"><a class="header" href="#224-殘差連接">2.2.4 殘差連接</a></h3>
+<p>由於 Transformer 模型結構較複雜、層數較深，​為了避免模型退化，Transformer 採用了殘差連接的思想來連接每一個子層。殘差連接，即下一層的輸入不僅是上一層的輸出，還包括上一層的輸入。殘差連接允許最底層信息直接傳到最高層，讓高層專注於殘差的學習。</p>
+<p>​例如，在 Encoder 中，在第一個子層，輸入進入多頭自注意力層的同時會直接傳遞到該層的輸出，然後該層的輸出會與原輸入相加，再進行標準化。在第二個子層也是一樣。即：</p>
+<p>$$
+x = x + MultiHeadSelfAttention(LayerNorm(x))
+$$</p>
+<p>$$
+output = x + FNN(LayerNorm(x))
+$$</p>
+<p>我們在代碼實現中，通過在層的 forward 計算中加上原值來實現殘差連接：</p>
+<pre><code class="language-python"># 注意力計算
+h = x + self.attention.forward(self.attention_norm(x))
+# 經過前饋神經網絡
+out = h + self.feed_forward.forward(self.fnn_norm(h))
+</code></pre>
+<p>在上文代碼中，self.attention_norm 和 self.fnn_norm 都是 LayerNorm 層，self.attn 是注意力層，而 self.feed_forward 是前饋神經網絡。</p>
+<h3 id="225-encoder"><a class="header" href="#225-encoder">2.2.5 Encoder</a></h3>
+<p>在實現上述組件之後，我們可以搭建起 Transformer 的 Encoder。Encoder 由 N 個 Encoder Layer 組成，每一個 Encoder Layer 包括一個注意力層和一個前饋神經網絡。因此，我們可以首先實現一個 Encoder Layer：</p>
+<pre><code class="language-python">class EncoderLayer(nn.Module):
+  '''Encoder層'''
+    def __init__(self, args):
+        super().__init__()
+        # 一個 Layer 中有兩個 LayerNorm，分別在 Attention 之前和 MLP 之前
+        self.attention_norm = LayerNorm(args.n_embd)
+        # Encoder 不需要掩碼，傳入 is_causal=False
+        self.attention = MultiHeadAttention(args, is_causal=False)
+        self.fnn_norm = LayerNorm(args.n_embd)
+        self.feed_forward = MLP(args.dim, args.dim, args.dropout)
+
+    def forward(self, x):
+        # Layer Norm
+        norm_x = self.attention_norm(x)
+        # 自注意力
+        h = x + self.attention.forward(norm_x, norm_x, norm_x)
+        # 經過前饋神經網絡
+        out = h + self.feed_forward.forward(self.fnn_norm(h))
+        return out
+</code></pre>
+<p>然後我們搭建一個 Encoder，由 N 個 Encoder Layer 組成，在最後會加入一個 Layer Norm 實現規範化：</p>
+<pre><code class="language-python">class Encoder(nn.Module):
+    '''Encoder 塊'''
+    def __init__(self, args):
+        super(Encoder, self).__init__() 
+        # 一個 Encoder 由 N 個 Encoder Layer 組成
+        self.layers = nn.ModuleList([EncoderLayer(args) for _ in range(args.n_layer)])
+        self.norm = LayerNorm(args.n_embd)
+
+    def forward(self, x):
+        "分別通過 N 層 Encoder Layer"
+        for layer in self.layers:
+            x = layer(x)
+        return self.norm(x)
+</code></pre>
+<p>通過 Encoder 的輸出，就是輸入編碼之後的結果。</p>
+<h3 id="226-decoder"><a class="header" href="#226-decoder">2.2.6 Decoder</a></h3>
+<p>類似的，我們也可以先搭建 Decoder Layer，再將 N 個 Decoder Layer 組裝為 Decoder。但是和 Encoder 不同的是，Decoder 由兩個注意力層和一個前饋神經網絡組成。第一個注意力層是一個掩碼自注意力層，即使用 Mask 的注意力計算，保證每一個 token 只能使用該 token 之前的注意力分數；第二個注意力層是一個多頭注意力層，該層將使用第一個注意力層的輸出作為 query，使用 Encoder 的輸出作為 key 和 value，來計算注意力分數。最後，再經過前饋神經網絡：</p>
+<pre><code class="language-python">class DecoderLayer(nn.Module):
+  '''解碼層'''
+    def __init__(self, args):
+        super().__init__()
+        # 一個 Layer 中有三個 LayerNorm，分別在 Mask Attention 之前、Self Attention 之前和 MLP 之前
+        self.attention_norm_1 = LayerNorm(args.n_embd)
+        # Decoder 的第一個部分是 Mask Attention，傳入 is_causal=True
+        self.mask_attention = MultiHeadAttention(args, is_causal=True)
+        self.attention_norm_2 = LayerNorm(args.n_embd)
+        # Decoder 的第二個部分是 類似於 Encoder 的 Attention，傳入 is_causal=False
+        self.attention = MultiHeadAttention(args, is_causal=False)
+        self.ffn_norm = LayerNorm(args.n_embd)
+        # 第三個部分是 MLP
+        self.feed_forward = MLP(args.dim, args.dim, args.dropout)
+
+    def forward(self, x, enc_out):
+        # Layer Norm
+        norm_x = self.attention_norm_1(x)
+        # 掩碼自注意力
+        x = x + self.mask_attention.forward(norm_x, norm_x, norm_x)
+        # 多頭注意力
+        norm_x = self.attention_norm_2(x)
+        h = x + self.attention.forward(norm_x, enc_out, enc_out)
+        # 經過前饋神經網絡
+        out = h + self.feed_forward.forward(self.ffn_norm(h))
+        return out
+</code></pre>
+<p>然後同樣的，我們搭建一個 Decoder 塊：</p>
+<pre><code class="language-python">class Decoder(nn.Module):
+    '''解碼器'''
+    def __init__(self, args):
+        super(Decoder, self).__init__() 
+        # 一個 Decoder 由 N 個 Decoder Layer 組成
+        self.layers = nn.ModuleList([DecoderLayer(args) for _ in range(args.n_layer)])
+        self.norm = LayerNorm(args.n_embd)
+
+    def forward(self, x, enc_out):
+        "Pass the input (and mask) through each layer in turn."
+        for layer in self.layers:
+            x = layer(x, enc_out)
+        return self.norm(x)
+</code></pre>
+<p>完成上述 Encoder、Decoder 的搭建，就完成了 Transformer 的核心部分，接下來將 Encoder、Decoder 拼接起來再加入 Embedding 層就可以搭建出完整的 Transformer 模型啦。</p>
+<h2 id="23-搭建一個-transformer"><a class="header" href="#23-搭建一個-transformer">2.3 搭建一個 Transformer</a></h2>
+<p>在前兩章，我們分別深入剖析了 Attention 機制和 Transformer 的核心——Encoder、Decoder 結構，接下來，我們就可以基於上一章實現的組件，搭建起一個完整的 Transformer 模型。</p>
+<h3 id="231-embedding-層"><a class="header" href="#231-embedding-層">2.3.1 Embedding 層</a></h3>
+<p>正如我們在第一章所講過的，在 NLP 任務中，我們往往需要將自然語言的輸入轉化為機器可以處理的向量。在深度學習中，承擔這個任務的組件就是 Embedding 層。</p>
+<p>Embedding 層其實是一個存儲固定大小的詞典的嵌入向量查找表。也就是說，在輸入神經網絡之前，我們往往會先讓自然語言輸入通過分詞器 tokenizer，分詞器的作用是把自然語言輸入切分成 token 並轉化成一個固定的 index。例如，如果我們將詞表大小設為 4，輸入“我喜歡你”，那麼，分詞器可以將輸入轉化成：</p>
+<pre><code>input: 我
+output: 0
+
+input: 喜歡
+output: 1
+
+input：你
+output: 2
+</code></pre>
+<p>當然，在實際情況下，tokenizer 的工作會比這更復雜。例如，分詞有多種不同的方式，可以切分成詞、切分成子詞、切分成字符等，而詞表大小則往往高達數萬數十萬。此處我們不贅述 tokenizer 的詳細情況，在後文會詳細介紹大模型的 tokenizer 是如何運行和訓練的。</p>
+<p>因此，Embedding 層的輸入往往是一個形狀為 （batch_size，seq_len，1）的矩陣，第一個維度是一次批處理的數量，第二個維度是自然語言序列的長度，第三個維度則是 token 經過 tokenizer 轉化成的 index 值。例如，對上述輸入，Embedding 層的輸入會是：</p>
+<pre><code>[[[0],[1],[2]]]
+</code></pre>
+<p>其 batch_size 為1，seq_len 為3，轉化出來的 index 如上。</p>
+<p>而 Embedding 內部其實是一個可訓練的（Vocab_size，embedding_dim）的權重矩陣，詞表裡的每一個值，都對應一行維度為 embedding_dim 的向量。對於輸入的值，會對應到這個詞向量，然後拼接成（batch_size，seq_len，embedding_dim）的矩陣輸出。</p>
+<p>上述實現並不複雜，我們可以直接使用 torch 中的 Embedding 層：</p>
+<pre><code class="language-python">self.tok_embeddings = nn.Embedding(args.vocab_size, args.dim)
+</code></pre>
+<h3 id="232-位置編碼"><a class="header" href="#232-位置編碼">2.3.2 位置編碼</a></h3>
+<p>注意力機制可以實現良好的並行計算，但同時，其注意力計算的方式也導致序列中相對位置的丟失。在 RNN、LSTM 中，輸入序列會沿著語句本身的順序被依次遞歸處理，因此輸入序列的順序提供了極其重要的信息，這也和自然語言的本身特性非常吻合。</p>
+<p>但從上文對注意力機制的分析我們可以發現，在注意力機制的計算過程中，對於序列中的每一個 token，其他各個位置對其來說都是平等的，即“我喜歡你”和“你喜歡我”在注意力機制看來是完全相同的，但無疑這是注意力機制存在的一個巨大問題。因此，為使用序列順序信息，保留序列中的相對位置信息，Transformer 採用了位置編碼機制，該機制也在之後被多種模型沿用。</p>
+<p>​位置編碼，即根據序列中 token 的相對位置對其進行編碼，再將位置編碼加入詞向量編碼中。位置編碼的方式有很多，Transformer 使用了正餘弦函數來進行位置編碼（絕對位置編碼Sinusoidal），其編碼方式為：</p>
+<p>$$
+PE(pos, 2i) = sin(pos/10000^{2i/d_{model}})\
+PE(pos, 2i+1) = cos(pos/10000^{2i/d_{model}})
+$$</p>
+<p>​上式中，pos 為 token 在句子中的位置，2i 和 2i+1 則是指示了 token 是奇數位置還是偶數位置，從上式中我們可以看出對於奇數位置的 token 和偶數位置的 token，Transformer 採用了不同的函數進行編碼。</p>
+<p>我們以一個簡單的例子來說明位置編碼的計算過程：假如我們輸入的是一個長度為 4 的句子"I like to code"，我們可以得到下面的詞向量矩陣 $\rm x$ ，其中每一行代表的就是一個詞向量， $\rm x_0=[0.1,0.2,0.3,0.4]$ 對應的就是“I”的詞向量，它的pos就是為0，以此類推，第二行代表的是“like”的詞向量，它的pos就是1：</p>
+<p>$$
+\rm x = \begin{bmatrix}
+0.1 &amp; 0.2 &amp; 0.3 &amp; 0.4 \<br />
+0.2 &amp; 0.3 &amp; 0.4 &amp; 0.5 \<br />
+0.3 &amp; 0.4 &amp; 0.5 &amp; 0.6 \<br />
+0.4 &amp; 0.5 &amp; 0.6 &amp; 0.7
+\end{bmatrix}
+$$</p>
+<p>​則經過位置編碼後的詞向量為：</p>
+<p>$$
+\rm x_{PE} = \begin{bmatrix}
+0.1 &amp; 0.2 &amp; 0.3 &amp; 0.4 \<br />
+0.2 &amp; 0.3 &amp; 0.4 &amp; 0.5 \<br />
+0.3 &amp; 0.4 &amp; 0.5 &amp; 0.6 \<br />
+0.4 &amp; 0.5 &amp; 0.6 &amp; 0.7
+\end{bmatrix} + \begin{bmatrix}
+\sin(\frac{0}{10000^0}) &amp; \cos(\frac{0}{10000^0}) &amp; \sin(\frac{0}{10000^{2/4}}) &amp; \cos(\frac{0}{10000^{2/4}}) \
+\sin(\frac{1}{10000^0}) &amp; \cos(\frac{1}{10000^0}) &amp; \sin(\frac{1}{10000^{2/4}}) &amp; \cos(\frac{1}{10000^{2/4}}) \
+\sin(\frac{2}{10000^0}) &amp; \cos(\frac{2}{10000^0}) &amp; \sin(\frac{2}{10000^{2/4}}) &amp; \cos(\frac{2}{10000^{2/4}}) \
+\sin(\frac{3}{10000^0}) &amp; \cos(\frac{3}{10000^0}) &amp; \sin(\frac{3}{10000^{2/4}}) &amp; \cos(\frac{3}{10000^{2/4}})
+\end{bmatrix} = \begin{bmatrix}
+0.1 &amp; 1.2 &amp; 0.3 &amp; 1.4 \
+1.041 &amp; 0.84 &amp; 0.41 &amp; 1.49 \
+1.209 &amp; -0.016 &amp; 0.52 &amp; 1.59 \
+0.541 &amp; -0.489 &amp; 0.895 &amp; 1.655
+\end{bmatrix}
+$$</p>
+<p>我們可以使用如下的代碼來獲取上述例子的位置編碼：</p>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+def PositionEncoding(seq_len, d_model, n=10000):
+    P = np.zeros((seq_len, d_model))
+    for k in range(seq_len):
+        for i in np.arange(int(d_model/2)):
+            denominator = np.power(n, 2*i/d_model)
+            P[k, 2*i] = np.sin(k/denominator)
+            P[k, 2*i+1] = np.cos(k/denominator)
+    return P
+
+P = PositionEncoding(seq_len=4, d_model=4, n=100)
+print(P)
+</code></pre>
+<pre><code class="language-python">[[ 0.          1.          0.          1.        ]
+ [ 0.84147098  0.54030231  0.09983342  0.99500417]
+ [ 0.90929743 -0.41614684  0.19866933  0.98006658]
+ [ 0.14112001 -0.9899925   0.29552021  0.95533649]]
+</code></pre>
+<p>這樣的位置編碼主要有兩個好處：</p>
+<ol>
+<li>使 PE 能夠適應比訓練集裡面所有句子更長的句子，假設訓練集裡面最長的句子是有 20 個單詞，突然來了一個長度為 21 的句子，則使用公式計算的方法可以計算出第 21 位的 Embedding。</li>
+<li>可以讓模型容易地計算出相對位置，對於固定長度的間距 k，PE(pos+k) 可以用 PE(pos) 計算得到。因為 Sin(A+B) = Sin(A)Cos(B) + Cos(A)Sin(B), Cos(A+B) = Cos(A)Cos(B) - Sin(A)Sin(B)。</li>
+</ol>
+<p>我們也可以通過嚴謹的數學推導證明該編碼方式的優越性。原始的 Transformer Embedding 可以表示為：</p>
+<p>$$
+\begin{equation}f(\cdots,\boldsymbol{x}_m,\cdots,\boldsymbol{x}_n,\cdots)=f(\cdots,\boldsymbol{x}_n,\cdots,\boldsymbol{x}_m,\cdots)\end{equation}
+$$</p>
+<p>很明顯，這樣的函數是不具有不對稱性的，也就是無法表徵相對位置信息。我們想要得到這樣一種編碼方式：</p>
+<p>$$
+\begin{equation}\tilde{f}(\cdots,\boldsymbol{x}_m,\cdots,\boldsymbol{x}_n,\cdots)=f(\cdots,\boldsymbol{x}_m + \boldsymbol{p}_m,\cdots,\boldsymbol{x}_n + \boldsymbol{p}_n,\cdots)\end{equation}
+$$</p>
+<p>這裡加上的 $p_m$， $p_n$ 就是位置編碼。接下來我們將 $f(...,x_m+p_m,...,x_n+p_n)$ 在 m,n 兩個位置上做泰勒展開：</p>
+<p>$$
+\begin{equation}\tilde{f}\approx f + \boldsymbol{p}_m^{\top} \frac{\partial f}{\partial \boldsymbol{x}_m} + \boldsymbol{p}_n^{\top} \frac{\partial f}{\partial \boldsymbol{x}_n} + \frac{1}{2}\boldsymbol{p}_m^{\top} \frac{\partial^2 f}{\partial \boldsymbol{x}_m^2}\boldsymbol{p}_m + \frac{1}{2}\boldsymbol{p}_n^{\top} \frac{\partial^2 f}{\partial \boldsymbol{x}_n^2}\boldsymbol{p}_n + \underbrace{\boldsymbol{p}_m^{\top} \frac{\partial^2 f}{\partial \boldsymbol{x}_m \partial \boldsymbol{x}_n}\boldsymbol{p}<em>n}</em>{\boldsymbol{p}_m^{\top} \boldsymbol{\mathcal{H}} \boldsymbol{p}_n}\end{equation}
+$$</p>
+<p>可以看到第1項與位置無關，2～5項僅依賴單一位置，第6項（f 分別對 m、n 求偏導）與兩個位置有關，所以我們希望第六項（ $p_m^THp_n$ ）表達相對位置信息，即求一個函數 g 使得:</p>
+<p>$$
+p_m^THp_n = g(m-n)
+$$</p>
+<p>我們假設 $H$ 是一個單位矩陣，則：</p>
+<p>$$
+p_m^THp_n = p_m^Tp_n = \langle\boldsymbol{p}_m, \boldsymbol{p}_n\rangle = g(m-n)
+$$</p>
+<p>通過將向量 [x,y] 視為複數 x+yi，基於複數的運算法則構建方程:</p>
+<p>$$
+\begin{equation}\langle\boldsymbol{p}_m, \boldsymbol{p}_n\rangle = \text{Re}[\boldsymbol{p}_m \boldsymbol{p}_n^*]\end{equation}
+$$</p>
+<p>再假設存在複數 $q_{m-n}$ 使得：</p>
+<p>$$
+\begin{equation}\boldsymbol{p}_m \boldsymbol{p}<em>n^* = \boldsymbol{q}</em>{m-n}\end{equation}
+$$</p>
+<p>使用複數的指數形式求解這個方程，得到二維情形下位置編碼的解：</p>
+<p>$$
+\begin{equation}\boldsymbol{p}_m = e^{\text{i}m\theta}\quad\Leftrightarrow\quad \boldsymbol{p}_m=\begin{pmatrix}\cos m\theta \ \sin m\theta\end{pmatrix}\end{equation}
+$$</p>
+<p>由於內積滿足線性疊加性，所以更高維的偶數維位置編碼，我們可以表示為多個二維位置編碼的組合：</p>
+<p>$$
+\begin{equation}\boldsymbol{p}<em>m = \begin{pmatrix}e^{\text{i}m\theta_0} \ e^{\text{i}m\theta_1} \ \vdots \ e^{\text{i}m\theta</em>{d/2-1}}\end{pmatrix}\quad\Leftrightarrow\quad \boldsymbol{p}<em>m=\begin{pmatrix}\cos m\theta_0 \ \sin m\theta_0 \ \cos m\theta_1 \ \sin m\theta_1 \ \vdots \ \cos m\theta</em>{d/2-1} \ \sin m\theta_{d/2-1}  \end{pmatrix}\end{equation}
+$$</p>
+<p>再取 $\theta_i = 10000^{-2i/d}$（該形式可以使得隨著|m−n|的增大，⟨pm,pn⟩有著趨於零的趨勢，這一點可以通過對位置編碼做積分來證明，而 base 取為 10000 是實驗結果），就得到了上文的編碼方式。</p>
+<p>當 $H$ 不是一個單位矩陣時，因為模型的 Embedding 層所形成的 d 維向量之間任意兩個維度的相關性比較小，滿足一定的解耦性，我們可以將其視作對角矩陣，那麼使用上述編碼：</p>
+<p>$$
+\begin{equation}\boldsymbol{p}<em>m^{\top} \boldsymbol{\mathcal{H}} \boldsymbol{p}<em>n=\sum</em>{i=1}^{d/2} \boldsymbol{\mathcal{H}}</em>{2i,2i} \cos m\theta_i \cos n\theta_i + \boldsymbol{\mathcal{H}}_{2i+1,2i+1} \sin m\theta_i \sin n\theta_i\end{equation}
+$$</p>
+<p>通過積化和差：</p>
+<p>$$
+\begin{equation}\sum_{i=1}^{d/2} \frac{1}{2}\left(\boldsymbol{\mathcal{H}}<em>{2i,2i} + \boldsymbol{\mathcal{H}}</em>{2i+1,2i+1}\right) \cos (m-n)\theta_i + \frac{1}{2}\left(\boldsymbol{\mathcal{H}}<em>{2i,2i} - \boldsymbol{\mathcal{H}}</em>{2i+1,2i+1}\right) \cos (m+n)\theta_i \end{equation}
+$$</p>
+<p>說明該編碼仍然可以表示相對位置。</p>
+<p>上述​編碼結果，如圖2.6所示：</p>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/3-0.png" alt="圖片描述" width="90%"/>
+  <p>圖2.6 編碼結果</p>
+</div>
+<p>基於上述原理，我們實現一個​位置編碼層：</p>
+<pre><code class="language-python">
+class PositionalEncoding(nn.Module):
+    '''位置編碼模塊'''
+
+    def __init__(self, args):
+        super(PositionalEncoding, self).__init__()
+        # Dropout 層
+        # self.dropout = nn.Dropout(p=args.dropout)
+
+        # block size 是序列的最大長度
+        pe = torch.zeros(args.block_size, args.n_embd)
+        position = torch.arange(0, args.block_size).unsqueeze(1)
+        # 計算 theta
+        div_term = torch.exp(
+            torch.arange(0, args.n_embd, 2) * -(math.log(10000.0) / args.n_embd)
+        )
+        # 分別計算 sin、cos 結果
+        pe[:, 0::2] = torch.sin(position * div_term)
+        pe[:, 1::2] = torch.cos(position * div_term)
+        pe = pe.unsqueeze(0)
+        self.register_buffer("pe", pe)
+
+    def forward(self, x):
+        # 將位置編碼加到 Embedding 結果上
+        x = x + self.pe[:, : x.size(1)].requires_grad_(False)
+        return x
+</code></pre>
+<h3 id="233-一個完整的-transformer"><a class="header" href="#233-一個完整的-transformer">2.3.3 一個完整的 Transformer</a></h3>
+<p>上述所有組件，再按照下圖的 Tranfromer 結構拼接起來就是一個完整的 Transformer 模型了，如圖2.7所示：</p>
+<div align="center">
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/3-1.png" alt="圖片描述" width="80%"/>
+  <p>圖2.7 Transformer 模型結構</p>
+</div>
+<p>但需要注意的是，上圖是原論文《Attention is all you need》配圖，LayerNorm 層放在了 Attention 層後面，也就是“Post-Norm”結構，但在其發佈的源代碼中，LayerNorm 層是放在 Attention 層前面的，也就是“Pre Norm”結構。考慮到目前 LLM 一般採用“Pre-Norm”結構（可以使 loss 更穩定），本文在實現時採用“Pre-Norm”結構。</p>
+<p>如圖，經過 tokenizer 映射後的輸出先經過 Embedding 層和 Positional Embedding 層編碼，然後進入上一節講過的 N 個 Encoder 和 N 個 Decoder（在 Transformer 原模型中，N 取為6），最後經過一個線性層和一個 Softmax 層就得到了最終輸出。</p>
+<p>基於之前所實現過的組件，我們實現完整的 Transformer 模型：</p>
+<pre><code class="language-python">class Transformer(nn.Module):
+   '''整體模型'''
+    def __init__(self, args):
+        super().__init__()
+        # 必須輸入詞表大小和 block size
+        assert args.vocab_size is not None
+        assert args.block_size is not None
+        self.args = args
+        self.transformer = nn.ModuleDict(dict(
+            wte = nn.Embedding(args.vocab_size, args.n_embd),
+            wpe = PositionalEncoding(args),
+            drop = nn.Dropout(args.dropout),
+            encoder = Encoder(args),
+            decoder = Decoder(args),
+        ))
+        # 最後的線性層，輸入是 n_embd，輸出是詞表大小
+        self.lm_head = nn.Linear(args.n_embd, args.vocab_size, bias=False)
+
+        # 初始化所有的權重
+        self.apply(self._init_weights)
+
+        # 查看所有參數的數量
+        print("number of parameters: %.2fM" % (self.get_num_params()/1e6,))
+
+    '''統計所有參數的數量'''
+    def get_num_params(self, non_embedding=False):
+        # non_embedding: 是否統計 embedding 的參數
+        n_params = sum(p.numel() for p in self.parameters())
+        # 如果不統計 embedding 的參數，就減去
+        if non_embedding:
+            n_params -= self.transformer.wte.weight.numel()
+        return n_params
+
+    '''初始化權重'''
+    def _init_weights(self, module):
+        # 線性層和 Embedding 層初始化為正則分佈
+        if isinstance(module, nn.Linear):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None:
+                torch.nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+    
+    '''前向計算函數'''
+    def forward(self, idx, targets=None):
+        # 輸入為 idx，維度為 (batch size, sequence length, 1)；targets 為目標序列，用於計算 loss
+        device = idx.device
+        b, t = idx.size()
+        assert t &lt;= self.args.block_size, f"不能計算該序列，該序列長度為 {t}, 最大序列長度只有 {self.args.block_size}"
+
+        # 通過 self.transformer
+        # 首先將輸入 idx 通過 Embedding 層，得到維度為 (batch size, sequence length, n_embd)
+        print("idx",idx.size())
+        # 通過 Embedding 層
+        tok_emb = self.transformer.wte(idx)
+        print("tok_emb",tok_emb.size())
+        # 然後通過位置編碼
+        pos_emb = self.transformer.wpe(tok_emb) 
+        # 再進行 Dropout
+        x = self.transformer.drop(pos_emb)
+        # 然後通過 Encoder
+        print("x after wpe:",x.size())
+        enc_out = self.transformer.encoder(x)
+        print("enc_out:",enc_out.size())
+        # 再通過 Decoder
+        x = self.transformer.decoder(x, enc_out)
+        print("x after decoder:",x.size())
+
+        if targets is not None:
+            # 訓練階段，如果我們給了 targets，就計算 loss
+            # 先通過最後的 Linear 層，得到維度為 (batch size, sequence length, vocab size)
+            logits = self.lm_head(x)
+            # 再跟 targets 計算交叉熵
+            loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1), ignore_index=-1)
+        else:
+            # 推理階段，我們只需要 logits，loss 為 None
+            # 取 -1 是隻取序列中的最後一個作為輸出
+            logits = self.lm_head(x[:, [-1], :]) # note: using list [-1] to preserve the time dim
+            loss = None
+
+        return logits, loss
+</code></pre>
+<p>注意，上述代碼除去搭建了整個 Transformer 結構外，我們還額外實現了三個函數：</p>
+<ul>
+<li>get_num_params：用於統計模型的參數量</li>
+<li>_init_weights：用於對模型所有參數進行隨機初始化</li>
+<li>forward：前向計算函數</li>
+</ul>
+<p>另外，在前向計算函數中，我們對模型使用 pytorch 的交叉熵函數來計算損失，對於不同的損失函數，讀者可以查閱 Pytorch 的官方文檔，此處就不再贅述了。</p>
+<p>經過上述步驟，我們就可以從零“手搓”一個完整的、可計算的 Transformer 模型。限於本書主要聚焦在 LLM，在本章，我們就不再詳細講述如何訓練 Transformer 模型了；在後文中，我們將類似地從零“手搓”一個 LLaMA 模型，並手把手帶大家訓練一個屬於自己的 Tiny LLaMA。</p>
+<p><strong>參考文獻</strong></p>
+<p>[1] Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin. (2023). <em>Attention Is All You Need.</em> arXiv preprint arXiv:1706.03762.</p>
+<p>[2] Jay Mody 的文章 “An Intuition for Attention”. 來源：https://jaykmody.com/blog/attention-intuition/</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../chapter1/第一章 NLP基础概念.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../chapter3/第三章 预训练语言模型.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../chapter1/第一章 NLP基础概念.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../chapter3/第三章 预训练语言模型.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

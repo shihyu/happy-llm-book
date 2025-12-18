@@ -1,0 +1,490 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>第四章 大語言模型 - Happy-LLM</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="../highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="../tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Happy-LLM</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/datawhalechina/happy-llm" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="第四章-大語言模型"><a class="header" href="#第四章-大語言模型">第四章 大語言模型</a></h1>
+<h2 id="41-什麼是-llm"><a class="header" href="#41-什麼是-llm">4.1 什麼是 LLM</a></h2>
+<p>在前三章，我們從 NLP 的定義與主要任務出發，介紹了引發 NLP 領域重大變革的核心思想——注意力機制與 Transformer 架構。隨著 Transformer 架構的橫空出世，NLP 領域逐步進入預訓練-微調範式，以 Transformer 為基礎的、通過預訓練獲得強大文本表示能力的預訓練語言模型層出不窮，將 NLP 的各種經典任務都推進到了一個新的高度。</p>
+<p>隨著2022年底 ChatGPT 再一次刷新 NLP 的能力上限，大語言模型（Large Language Model，LLM）開始接替傳統的預訓練語言模型（Pre-trained Language Model，PLM） 成為 NLP 的主流方向，基於 LLM 的全新研究範式也正在刷新被 BERT 發揚光大的預訓練-微調範式，NLP 由此迎來又一次翻天覆地的變化。從2022年底至今，LLM 能力上限不斷刷新，通用基座大模型數量指數級上升，基於 LLM 的概念、應用也是日新月異，預示著大模型時代的到來。</p>
+<p>在第三章，我們從模型架構的角度出發，分別分析了 Encoder-Only、Encoder-Decoder 和 Decoder-Only 三種架構下的經典模型及其訓練過程。這些模型有的是 LLM 時代之前堪稱時代主角的里程碑（如 BERT），有的則是 LLM 時代的舞臺主角，是通用人工智能（Artificial General Intelligence，AGI） 的有力競爭者。那麼，究竟什麼是 LLM，LLM 和傳統的 PLM 的核心差異在哪裡，又是什麼令研究者們對 LLM 抱有如此高的熱情與期待呢？</p>
+<p>在本章中，我們將結合上文的模型架構講解，深入分析 LLM 的定義、特點及其能力，為讀者揭示 LLM 與傳統深度學習模型的核心差異，並在此基礎上，展示 LLM 的實際三階段訓練過程，幫助讀者從概念上梳理清楚 LLM 是如何獲得這樣的獨特能力的，從而為進一步實踐 LLM 完整訓練提供理論基礎。</p>
+<h3 id="411-llm-的定義"><a class="header" href="#411-llm-的定義">4.1.1 LLM 的定義</a></h3>
+<p>LLM，即 Large Language Model，中文名為大語言模型或大型語言模型，是一種相較傳統語言模型參數量更多、在更大規模語料上進行預訓練的語言模型。</p>
+<p>在第一章中，我們已經介紹了語言模型的概念，即通過預測下一個 token 任務來訓練的 NLP 模型。LLM 使用與傳統預訓練語言模型相似的架構與預訓練任務（如 Decoder-Only 架構與 CLM 預訓練任務），但擁有更龐大的參數、在更海量的語料上進行預訓練，也從而展現出與傳統預訓練語言模型截然不同的能力。</p>
+<p>一般來說，LLM 指包含<strong>數百億（或更多）參數的語言模型</strong>，它們往往在<strong>數 T token 語料上</strong>通過多卡分佈式集群進行預訓練，具備遠超出傳統預訓練模型的文本理解與生成能力。不過，隨著 LLM 研究的不斷深入，多種參數尺寸的 LLM 逐漸豐富，廣義的 LLM 一般覆蓋了從<strong>十億參數</strong>（如 Qwen-1.5B）到<strong>千億參數</strong>（如 Grok-314B）的所有大型語言模型。只要模型展現出<strong>湧現能力</strong>，即在一系列複雜任務上表現出遠超傳統預訓練模型（如 BERT、T5）的能力與潛力，都可以稱之為 LLM。</p>
+<p>一般認為，GPT-3（1750億參數）是 LLM 的開端，基於 GPT-3 通過 預訓練（Pretraining）、監督微調（Supervised Fine-Tuning，SFT）、強化學習與人類反饋（Reinforcement Learning with Human Feedback，RLHF）三階段訓練得到的 ChatGPT 更是主導了 LLM 時代的到來。自2022年11月 OpenAI 發佈 ChatGPT 至今不到2年時間裡，已湧現出了上百個各具特色、能力不一的 LLM。下表列舉了自 2022年11月至2023年11月國內外發布的部分大模型：</p>
+<div class="table-wrapper"><table><thead><tr><th>時間</th><th>開源 LLM</th><th>閉源 LLM</th></tr></thead><tbody>
+<tr><td>2022.11</td><td>無</td><td>OpenAI-ChatGPT</td></tr>
+<tr><td>2023.02</td><td>Meta-LLaMA；復旦-MOSS</td><td>無</td></tr>
+<tr><td>2023.03</td><td>斯坦福-Alpaca、Vicuna；智譜-ChatGLM</td><td>OpenAI-GPT4；百度-文心一言；Anthropic-Claude；Google-Bard</td></tr>
+<tr><td>2023.04</td><td>阿里-通義千問；Stability AI-StableLM</td><td>商湯-日日新</td></tr>
+<tr><td>2023.05</td><td>微軟-Pi；Tll-Falcon</td><td>訊飛-星火大模型；Google-PaLM2</td></tr>
+<tr><td>2023.06</td><td>智譜-ChatGLM2；上海 AI Lab-書生浦語；百川-BaiChuan；虎博-TigerBot</td><td>360-智腦大模型</td></tr>
+<tr><td>2023.07</td><td>Meta-LLaMA2</td><td>Anthropic-Claude2；華為-盤古大模型3</td></tr>
+<tr><td>2023.08</td><td>無</td><td>字節-豆包</td></tr>
+<tr><td>2023.09</td><td>百川-BaiChuan2</td><td>Google-Gemini；騰訊-混元大模型</td></tr>
+<tr><td>2023.11</td><td>零一萬物-Yi；幻方-DeepSeek</td><td>xAI-Grok</td></tr>
+</tbody></table>
+</div>
+<p>目前，國內外企業、研究院正不斷推出性能更強大的 LLM，探索通往 AGI 的道路。</p>
+<h3 id="412-llm-的能力"><a class="header" href="#412-llm-的能力">4.1.2 LLM 的能力</a></h3>
+<h4 id="1湧現能力emergent-abilities"><a class="header" href="#1湧現能力emergent-abilities">（1）湧現能力（Emergent Abilities）</a></h4>
+<p>區分 LLM 與傳統 PLM 最顯著的特徵即是 LLM 具備 <code>湧現能力</code> 。湧現能力是指同樣的模型架構與預訓練任務下，某些能力在小型模型中不明顯，但在大型模型中特別突出。可以類比到物理學中的相變現象，湧現能力的顯現就像是模型性能隨著規模增大而迅速提升，超過了隨機水平，也就是我們常說的量變引起了質變。</p>
+<p>具體來說，湧現能力可以定義為與某些複雜任務相關的能力。但一般而言，NLP 更關注的是它們具備的通用能力，也就是能夠應用於解決各種 NLP 任務的能力。湧現能力是目前業界和學界對 LLM 保持較高的熱情和關注的核心所在，即雖然 LLM 目前的能力、所能解決的任務與人類最終所期待的通用人工智能還存在不小的差距，但在湧現能力的作用下，我們相信隨著研究的不斷深入、高質量數據的不斷湧現和更高效的模型架構及訓練框架的出現，LLM 終能具備通用人工智能所需要具備的能力，從而給人類生活帶來質變。</p>
+<h4 id="2上下文學習in-context-learning"><a class="header" href="#2上下文學習in-context-learning">（2）上下文學習（In-context Learning）</a></h4>
+<p>上下文學習能力是由 GPT-3 首次引入的。具體而言，上下文學習是指允許語言模型在提供自然語言指令或多個任務示例的情況下，通過理解上下文並生成相應輸出的方式來執行任務，而無需額外的訓練或參數更新。</p>
+<p>對傳統 PLM，在經過高成本的預訓練之後，往往還需要對指定的下游任務進行有監督微調。雖然傳統 PLM 體量較小，對算力要求較低，但例如 BERT 類模型（0.5B 參數），進行有監督微調一般還是需要 10G 以上顯存，有一定的算力成本。而同時，有監督微調的訓練數據的成本更高。針對下游任務難度的不同，需要的訓練樣本數往往在 1k~數十k 不等，均需要進行人工標註，數據獲取上有不小的成本。而具備上下文學習能力的 LLM 往往無需進行高成本的額外訓練或微調，而可以通過少數示例或是調整自然語言指令，來處理絕大部分任務，從而大大節省了算力和數據成本。</p>
+<p>上下文學習能力也正在引發 NLP 研究範式的變革。在傳統 PLM 時代，解決 NLP 下游任務的一般範式是預訓練-微調，即選用一個合適的預訓練模型，針對自己的下游任務準備有監督數據來進行微調。而通過使用具備上下文學習能力的 LLM，一般範式開始向 Prompt Engineering 也就是調整 Prompt 來激發 LLM 的能力轉變。例如，目前絕大部分 NLP 任務，通過調整 Prompt 或提供 1~5 個自然語言示例，就可以令 GPT-4 達到超過傳統 PLM 微調的效果。</p>
+<h4 id="3指令遵循instruction-following"><a class="header" href="#3指令遵循instruction-following">（3）指令遵循（Instruction Following）</a></h4>
+<p>通過使用自然語言描述的多任務數據進行微調，也就是所謂的 <code>指令微調</code> ，LLM 被證明在同樣使用指令形式化描述的未見過的任務上表現良好。也就是說，經過指令微調的 LLM 能夠理解並遵循未見過的指令，並根據任務指令執行任務，而無需事先見過具體示例，這展示了其強大的泛化能力。</p>
+<p>指令遵循能力意味我們不再需要每一件事都先教模型，然後它才能去做。我們只需要在指令微調階段混合多種指令來訓練其泛化能力，LLM 就可以處理人類絕大部分指令，即可以靈活地解決用戶遇到的問題。這一點在 ChatGPT 上體現地尤為明顯。ChatGPT 之所以能夠具備極高的熱度，其核心原因即在於其不再是僅能用於學界、業界研究的理論模型，而同樣可以廣泛地服務於各行各業用戶。通過給 ChatGPT 輸入指令，其可以寫作文、編程序、批改試卷、閱讀報紙等等。</p>
+<p>指令遵循能力使 LLM 可以真正和多個行業結合起來，通過人工智能技術為人類生活的方方面面賦能，從而為人類帶來質的改變。不管是目前大火的 Agent、WorkFlow，還是並不遙遠的未來可能就會出現的全能助理、超級智能，其本質依賴的都是 LLM 的指令遵循能力。</p>
+<h4 id="4逐步推理step-by-step-reasoning"><a class="header" href="#4逐步推理step-by-step-reasoning">（4）逐步推理（Step by Step Reasoning）</a></h4>
+<p>邏輯推理，尤其是涉及多個推理步驟的複雜推理任務，一直是 NLP 的攻關難點，也是人工智能難以得到普遍認可的重要原因。畢竟，如果一個模型不能解答基礎的“雞兔同籠”問題，或者不能識別語言中的邏輯陷阱，你很難認為它是“智能的”而非“智障的”。</p>
+<p>但是，傳統的 NLP 模型通常難以解決涉及多個推理步驟的複雜任務，例如數學問題。然而，LLM 通過採用思維鏈（Chain-of-Thought，CoT）推理策略，可以利用包含中間推理步驟的提示機制來解決這些任務，從而得出最終答案。據推測，這種能力可能是通過對代碼的訓練獲得的。</p>
+<p>逐步推理能力意味著 LLM 可以處理複雜邏輯任務，也就是說可以解決日常生活中需要邏輯判斷的絕大部分問題，從而向“可靠的”智能助理邁出了堅實的一步。</p>
+<p>這些獨特能力是 LLM 區別於傳統 PLM 的重要優勢，也讓 LLM 在處理各種任務時表現出色，使它們成為了解決複雜問題和應用於多領域的強大工具。正是因為湧現能力、上下文學習能力、指令遵循能力與逐步推理能力的存在，NLP 研究人員相信 LLM 是邁向通用人工智能，幫助人類社會實現生產力質變的重要途徑。而事實上，目前已有眾多基於 LLM 的應用，旨在利用 LLM 的獨特能力顯著提高生產力。例如，微軟基於 GPT-4 推出的 Copilot，就基於 LLM 強大的指令遵循能力與逐步推理能力，通過提供代碼補全、代碼提示、代碼編寫等多種功能，輔助程序員更高效、便捷、精準地編寫程序，極大提高了程序員的生產效率。</p>
+<h3 id="413-llm-的特點"><a class="header" href="#413-llm-的特點">4.1.3 LLM 的特點</a></h3>
+<p>除上文討論的 LLM 的核心能力外，LLM 還具備一些額外的、有趣或是危險的特點，這些特點也是 LLM 目前重要的研究方向，在此討論其中一二：</p>
+<h4 id="1多語言支持"><a class="header" href="#1多語言支持">（1）多語言支持</a></h4>
+<p>多語言、跨語言模型曾經是 NLP 的一個重要研究方向，但 LLM 由於需要使用到海量的語料進行預訓練，訓練語料往往本身就是多語言的，因此 LLM 天生即具有多語言、跨語言能力，只不過隨著訓練語料和指令微調的差異，在不同語言上的能力有所差異。由於英文高質量語料目前仍是佔據大部分，以 GPT-4 為代表的絕大部分模型在英文上具有顯著超越中文的能力。雖然都可以對多種語言進行處理，但針對中文進行額外訓練和優化的國內模型（如文心一言、通義千問等）往往能夠在中文環境上展現更優越的效果。</p>
+<h4 id="2長文本處理"><a class="header" href="#2長文本處理">（2）長文本處理</a></h4>
+<p>由於能夠處理多長的上下文文本，在一定程度上決定了模型的部分能力上限，LLM 往往比傳統 PLM 更看重長文本處理能力。相對於以 512 token 為慣例的傳統 PLM（如 BERT、T5等模型的最大上下文長度均為 512），LLM 在拓寬最大上下文長度方面可謂妙計頻出。由於在海量分佈式訓練集群上進行訓練，LLM 往往在訓練時就支持 4k、8k 甚至 32k 的上下文長度。同時，LLM 大部分採用了旋轉位置編碼（Rotary Positional Encoding，RoPE）（或者同樣具有外推能力的 AliBi）作為位置編碼，具有一定的長度外推能力，也就是在推理時能夠處理顯著長於訓練長度的文本。例如，InternLM 在 32k 長度上下文上進行了預訓練，但通過 RoPE 能夠實現 200k 長度的上下文處理。通過不斷增強長文本處理能力，LLM 往往能夠具備更強的信息閱讀、信息總結能力，從而解決諸如要求 LLM 讀完《紅樓夢》並寫一篇對應的高考作文的“世紀難題”。</p>
+<h4 id="3拓展多模態"><a class="header" href="#3拓展多模態">（3）拓展多模態</a></h4>
+<p>LLM 的強大能力也為其帶來了跨模態的強大表現。隨著 LLM 的不斷改進，通過為 LLM 增加額外的參數來進行圖像表示，從而利用 LLM 的強大能力打造支持文字、圖像雙模態的模型，已經是一個成功的方法。通過引入 Adapter 層和圖像編碼器，並針對性地在圖文數據上進行有監督微調，模型能夠具備不錯的圖文問答甚至生成能力。在未來，如何對齊文本與圖像的表示，從而打造更強大的多模態大模型，將 LLM 的能力輻射到更多模態，是一個重要的研究方向。</p>
+<h4 id="4揮之不去的幻覺"><a class="header" href="#4揮之不去的幻覺">（4）揮之不去的幻覺</a></h4>
+<p>幻覺，是指 LLM 根據 Prompt 杜撰生成虛假、錯誤信息的表現。例如，當我們要求 LLM 生成一篇學術論文及其參考文獻列表時，其往往會捏造眾多看似“一本正經”實則完全不存在的論文和研究。幻覺問題是 LLM 的固有缺陷，也是目前 LLM 研究及應用的巨大挑戰。尤其是在醫學、金融學等非常強調精準、正確的領域，幻覺的存在可能造成非常嚴重的後果。目前也有很多研究提供了削弱幻覺的一些方法，如 Prompt 裡進行限制、通過 RAG（檢索增強生成）來指導生成等，但都還只能一定程度減弱幻覺而無法徹底根除。</p>
+<p>除上述幾點之外，LLM 還存在諸多可供研究的特點，例如我們將在下一節詳細論述的 LLM 三階段訓練流程、LLM 的自我反思性等，此處就不一一列舉贅述了。</p>
+<h2 id="42-如何訓練一個-llm"><a class="header" href="#42-如何訓練一個-llm">4.2 如何訓練一個 LLM</a></h2>
+<p>在上一節，我們分析了 LLM 的定義及其特有的強大能力，通過更大規模的參數和海量的訓練語料獲得遠超傳統預訓練模型的湧現能力，展現出強大的上下文學習、指令遵循及逐步推理能力，帶來 NLP 領域的全新變革。那麼，通過什麼樣的步驟，我們才可以訓練出一個具有湧現能力的 LLM 呢？訓練一個 LLM，與訓練傳統的預訓練模型，又有什麼區別？</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/4-figures/2-0.jpg" alt="alt text" width="90%">
+    <p>圖4.1 訓練 LLM 的三個階段</p>
+</div>
+<p>一般而言，訓練一個完整的 LLM 需要經過圖1中的三個階段——Pretrain、SFT 和 RLHF。在這一節，我們將詳細論述訓練 LLM 的三個階段，並分析每一個階段的過程及其核心難點、注意事項，幫助讀者們從理論上了解要訓練一個 LLM，需要經過哪些步驟。</p>
+<h3 id="421-pretrain"><a class="header" href="#421-pretrain">4.2.1 Pretrain</a></h3>
+<p>Pretrain，即預訓練，是訓練 LLM 最核心也是工程量最大的第一步。LLM 的預訓練和傳統預訓練模型非常類似，同樣是使用海量無監督文本對隨機初始化的模型參數進行訓練。正如我們在第三章中所見，目前主流的 LLM 幾乎都採用了 Decoder-Only 的類 GPT 架構（LLaMA 架構），它們的預訓練任務也都沿承了 GPT 模型的經典預訓練任務——因果語言模型（Causal Language Model，CLM）。</p>
+<p>因果語言模型建模，即和最初的語言模型一致，通過給出上文要求模型預測下一個 token 來進行訓練。CLM 的過程和原理我們已在第三章詳細論述過，此處就不再贅述。LLM 的預訓練同傳統預訓練模型的核心差異即在於，預訓練的體量和資源消耗。</p>
+<p>根據定義，LLM 的核心特點即在於其具有遠超傳統預訓練模型的參數量，同時在更海量的語料上進行預訓練。傳統預訓練模型如 BERT，有 base 和 large 兩個版本。BERT-base 模型由 12個 Encoder 層組成，其 hidden_size 為 768，使用 12個頭作為多頭注意力層，整體參數量為 1億（110M）；而 BERT-large 模型由 24個 Encoder 層組成，hidden_size 為 1024，有 16個頭，整體參數量為 3億（340M）。同時，BERT 預訓練使用了 33億（3B）token 的語料，在 64塊 TPU 上訓練了 4天。事實上，相對於傳統的深度學習模型，3億參數量、33億訓練數據的 BERT 已經是一個能力超群、資源消耗巨大的龐然大物。</p>
+<p>但是，前面我們提到，一般而言的 LLM 通常具有數百億甚至上千億參數，即使是廣義上最小的 LLM，一般也有十億（1B）以上的參數量。例如以開山之作 GPT-3 為例，其有 96個 Decoder 層，12288 的 hidden_size 和 96個頭，共有 1750億（175B）參數，比 BERT 大出快 3個數量級。即使是目前流行的小型 LLM 如 Qwen-1.8B，其也有 24個 Decoder 層、2048的 hidden_size 和 16個注意力頭，整體參數量達到 18億（1.8B）。</p>
+<div class="table-wrapper"><table><thead><tr><th>模型</th><th>hidden_layers</th><th>hidden_size</th><th>heads</th><th>整體參數量</th><th>預訓練數據量</th></tr></thead><tbody>
+<tr><td>BERT-base</td><td>12</td><td>768</td><td>12</td><td>0.1B</td><td>3B</td></tr>
+<tr><td>BERT-large</td><td>24</td><td>1024</td><td>16</td><td>0.3B</td><td>3B</td></tr>
+<tr><td>Qwen-1.8B</td><td>24</td><td>2048</td><td>16</td><td>1.8B</td><td>2.2T</td></tr>
+<tr><td>LLaMA-7B</td><td>32</td><td>4096</td><td>32</td><td>7B</td><td>1T</td></tr>
+<tr><td>GPT-3</td><td>96</td><td>12288</td><td>96</td><td>175B</td><td>300B</td></tr>
+</tbody></table>
+</div>
+<p>更重要的是，LLM 往往需要使用更大規模的預訓練語料。根據由 OpenAI 提出的 Scaling Law：C ~ 6ND，其中 C 為計算量，N 為模型參數，D 為訓練的 token 數，可以實驗得出訓練 token 數應該是模型參數的 1.7倍，也就是說 175B 的 GPT-3，需要使用 300B token 進行預訓練。而 LLaMA 更是進一步提出，使用 20倍 token 來訓練模型能達到效果最優，因此 175B 的 GPT-3，可以使用3.5T token 數據預訓練達到最優性能。</p>
+<p>如此龐大的模型參數和預訓練數據，使得預訓練一個 LLM 所需要的算力資源極其龐大。事實上，哪怕是預訓練一個 1B 的大模型，也至少需要多卡分佈式 GPU 集群，通過分佈式框架對模型參數、訓練的中間參數和訓練數據進行切分，才能通過以天為單位的長時間訓練來完成。一般來說，百億級 LLM 需要 1024張 A100 訓練一個多月，而十億級 LLM 一般也需要 256張 A100 訓練兩、三天，計算資源消耗非常高。</p>
+<p>也正因如此，分佈式訓練框架也成為 LLM 訓練必不可少的組成部分。分佈式訓練框架的核心思路是數據並行和模型並行。所謂數據並行，是指訓練模型的尺寸可以被單個 GPU 內存容納，但是由於增大訓練的 batch_size 會增大顯存開銷，無法使用較大的 batch_size 進行訓練；同時，訓練數據量非常大，使用單張 GPU 訓練時長難以接受。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/4-figures/2-1.jpg" alt="alt text" width="60%">
+    <p>圖4.2 模型、數據並行</p>
+</div>
+<p>因此，如圖4.2所示可以讓模型實例在不同 GPU 和不同批數據上運行，每一次前向傳遞完成之後，收集所有實例的梯度並計算梯度更新，更新模型參數之後再傳遞到所有實例。也就是在數據並行的情況下，每張 GPU 上的模型參數是保持一致的，訓練的總批次大小等於每張卡上的批次大小之和。</p>
+<p>但是，當 LLM 擴大到上百億參數，單張 GPU 內存往往就無法存放完整的模型參數。如圖4.3所示，在這種情況下，可以將模型拆分到多個 GPU 上，每個 GPU 上存放不同的層或不同的部分，從而實現模型並行。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/4-figures/2-2.jpg" alt="alt text" width="30%">
+    <p>圖4.3 模型並行</p>
+</div>
+<p>在數據並行和模型並行的思想基礎上，還演化出了多種更高效的分佈式方式，例如張量並行、3D 並行、ZeRO（Zero Redundancy Optimizer，零冗餘優化器）等。目前，主流的分佈式訓練框架包括 Deepspeed、Megatron-LM、ColossalAI 等，其中，Deepspeed 使用面最廣。</p>
+<p>Deepspeed 的核心策略是 ZeRO 和 CPU-offload。ZeRO 是一種顯存優化的數據並行方案，其核心思想是優化數據並行時每張卡的顯存佔用，從而實現對更大規模模型的支持。ZeRO 將模型訓練階段每張卡被佔用的顯存分為兩類：</p>
+<ul>
+<li>模型狀態（Model States），包括模型參數、模型梯度和優化器 Adam 的狀態參數。假設模型參數量為 1M，一般來說，在混合精度訓練的情況下，該部分需要 16M 的空間進行存儲，其中 Adam 狀態參數會佔據 12M 的存儲空間。</li>
+<li>剩餘狀態（Residual States），除了模型狀態之外的顯存佔用，包括激活值、各種緩存和顯存碎片。</li>
+</ul>
+<p>針對上述顯存佔用，ZeRO 提出了三種不斷遞進的優化策略：</p>
+<ol>
+<li>ZeRO-1，對模型狀態中的 Adam 狀態參數進行分片，即每張卡只存儲 $\frac{1}{N}$ 的 Adam 狀態參數，其他參數仍然保持每張卡一份。</li>
+<li>ZeRO-2，繼續對模型梯度進行分片，每張卡只存儲 $\frac{1}{N}$ 的模型梯度和 Adam 狀態參數，僅模型參數保持每張卡一份。</li>
+<li>ZeRO-3，將模型參數也進行分片，每張卡只存儲 $\frac{1}{N}$ 的模型梯度、模型參數和 Adam 狀態參數。</li>
+</ol>
+<p>可以看出，隨著分片的參數量不斷增加，每張卡需要佔用的顯存也不斷減少。當然，分片的增加也就意味著訓練中通信開銷的增加，一般而言，每張卡的 GPU 利用率 ZeRO-1 最高而 ZeRO-3 最低。具體使用什麼策略，需要結合計算資源的情況和需要訓練的模型體量動態確定。</p>
+<p>除去計算資源的要求，訓練數據本身也是預訓練 LLM 的一個重大挑戰。訓練一個 LLM，至少需要數百 B 甚至上 T 的預訓練語料。根據研究，LLM 所掌握的知識絕大部分都是在預訓練過程中學會的，因此，為了使訓練出的 LLM 能夠覆蓋儘可能廣的知識面，預訓練語料需要組織多種來源的數據，並以一定比例進行混合。目前，主要的開源預訓練語料包括 CommonCrawl、C4、Github、Wikipedia 等。不同的 LLM 往往會在開源預訓練語料基礎上，加入部分私有高質量語料，再基於自己實驗得到的最佳配比來構造預訓練數據集。事實上，數據配比向來是預訓練 LLM 的“核心秘籍”，不同的配比往往會相當大程度影響最終模型訓練出來的性能。例如，下表展示了 LLaMA 的預訓練數據及配比：</p>
+<div class="table-wrapper"><table><thead><tr><th>數據集</th><th>佔比</th><th>數據集大小（Disk size）</th></tr></thead><tbody>
+<tr><td>CommonCrawl</td><td>67.0%</td><td>3.3 TB</td></tr>
+<tr><td>C4</td><td>15.0%</td><td>783 GB</td></tr>
+<tr><td>Github</td><td>4.5%</td><td>328 GB</td></tr>
+<tr><td>Wikipedia</td><td>4.5%</td><td>83 GB</td></tr>
+<tr><td>Books</td><td>4.5%</td><td>85 GB</td></tr>
+<tr><td>ArXiv</td><td>2.5%</td><td>92 GB</td></tr>
+<tr><td>StackExchange</td><td>2.0%</td><td>78 GB</td></tr>
+</tbody></table>
+</div>
+<p>訓練一箇中文 LLM，訓練數據的難度會更大。目前，高質量語料還是大部分集中在英文範疇，例如上表的 Wikipedia、Arxiv 等，均是英文數據集；而 C4 等多語言數據集中，英文語料也佔據主要地位。目前開源的中文 LLM 如 ChatGLM、Baichuan 等模型均未開放其預訓練數據集，開源的中文預訓練數據集目前僅有崑崙天工開源的<a href="https://huggingface.co/datasets/Skywork/SkyPile-150B">SkyPile</a>（150B）、中科聞歌開源的<a href="https://huggingface.co/datasets/wenge-research/yayi2_pretrain_data">yayi2</a>（100B）等，相較於英文開源數據集有明顯差距。</p>
+<p>預訓練數據的處理與清洗也是 LLM 預訓練的一個重要環節。諸多研究證明，預訓練數據的質量往往比體量更加重要。預訓練數據處理一般包括以下流程：</p>
+<ol>
+<li>文檔準備。由於海量預訓練語料往往是從互聯網上獲得，一般需要從爬取的網站來獲得自然語言文檔。文檔準備主要包括 URL 過濾（根據網頁 URL 過濾掉有害內容）、文檔提取（從 HTML 中提取純文本）、語言選擇（確定提取的文本的語種）等。</li>
+<li>語料過濾。語料過濾的核心目的是去除低質量、無意義、有毒有害的內容，例如亂碼、廣告等。語料過濾一般有兩種方法：基於模型的方法，即通過高質量語料庫訓練一個文本分類器進行過濾；基於啟發式的方法，一般通過人工定義 web 內容的質量指標，計算語料的指標值來進行過濾。</li>
+<li>語料去重。實驗表示，大量重複文本會顯著影響模型的泛化能力，因此，語料去重即刪除訓練語料中相似度非常高的文檔，也是必不可少的一個步驟。去重一般基於 hash 算法計算數據集內部或跨數據集的文檔相似性，將相似性大於指定閾值的文檔去除；也可以基於子串在序列級進行精確匹配去重。</li>
+</ol>
+<p>目前，已有很多經過處理的高質量預訓練語料和專用於預訓練數據處理的框架。例如，有基於 LLaMA 思路收集、清洗的預訓練數據集<a href="https://huggingface.co/datasets/togethercomputer/RedPajama-Data-1T">RedPajama-1T</a>，以及在 RedPajama 基礎上進行篩選去重的<a href="https://huggingface.co/datasets/cerebras/SlimPajama-627B/tree/main/train">SlimPajama-627B</a>數據集，實驗證明高質量的 627B Slimpajama 數據集能夠獲得比 1T 的 RedPajama 數據集更好的效果。</p>
+<h3 id="422-sft"><a class="header" href="#422-sft">4.2.2 SFT</a></h3>
+<p>預訓練是 LLM 強大能力的根本來源，事實上，LLM 所覆蓋的海量知識基本都是源於預訓練語料。LLM 的性能本身，核心也在於預訓練的工作。但是，預訓練賦予了 LLM 能力，卻還需要第二步將其激發出來。經過預訓練的 LLM 好像一個博覽群書但又不求甚解的書生，對什麼樣的偏怪問題，都可以流暢地接出下文，但他偏偏又不知道問題本身的含義，只會“死板背書”。這一現象的本質是因為，LLM 的預訓練任務就是經典的 CLM，也就是訓練其預測下一個 token 的能力，在沒有進一步微調之前，其無法與其他下游任務或是用戶指令適配。</p>
+<p>因此，我們還需要第二步來教這個博覽群書的學生如何去使用它的知識，也就是 SFT（Supervised Fine-Tuning，有監督微調）。所謂有監督微調，其實就是我們在第三章中講過的預訓練-微調中的微調，稍有區別的是，對於能力有限的傳統預訓練模型，我們需要針對每一個下游任務單獨對其進行微調以訓練模型在該任務上的表現。例如要解決文本分類問題，需要對 BERT 進行文本分類的微調；要解決實體識別的問題，就需要進行實體識別任務的微調。</p>
+<p>而面對能力強大的 LLM，我們往往不再是在指定下游任務上構造有監督數據進行微調，而是選擇訓練模型的“通用指令遵循能力”，也就是一般通過<code>指令微調</code>的方式來進行 SFT。</p>
+<p>所謂指令微調，即我們訓練的輸入是各種類型的用戶指令，而需要模型擬合的輸出則是我們希望模型在收到該指令後做出的回覆。例如，我們的一條訓練樣本可以是：</p>
+<pre><code>input:告訴我今天的天氣預報？
+output:根據天氣預報，今天天氣是晴轉多雲，最高溫度26攝氏度，最低溫度9攝氏度，晝夜溫差大，請注意保暖哦
+</code></pre>
+<p>也就是說，SFT 的主要目標是讓模型從多種類型、多種風格的指令中獲得泛化的指令遵循能力，也就是能夠理解並回複用戶的指令。因此，類似於 Pretrain，SFT 的數據質量和數據配比也是決定模型指令遵循能力的重要因素。</p>
+<p>首先是指令數據量及覆蓋範圍。為了使 LLM 能夠獲得泛化的指令遵循能力，即能夠在未訓練的指令上表現良好，需要收集大量類別各異的用戶指令和對應回覆對 LLM 進行訓練。一般來說，在單個任務上 500~1000 的訓練樣本就可以獲得不錯的微調效果。但是，為了讓 LLM 獲得泛化的指令遵循能力，在多種任務指令上表現良好，需要在訓練數據集中覆蓋多種類型的任務指令，同時也需要相對較大的訓練數據量，表現良好的開源 LLM SFT 數據量一般在數 B token 左右。</p>
+<p>為提高 LLM 的泛化能力，指令數據集的覆蓋範圍自然是越大越好。<strong>但是</strong>，多種不同類型的指令數據之間的配比也是 LLM 訓練的一大挑戰。OpenAI 訓練的 InstructGPT（即 ChatGPT 前身）使用了源自於用戶使用其 API 的十種指令：</p>
+<div class="table-wrapper"><table><thead><tr><th>指令類型</th><th>佔比</th></tr></thead><tbody>
+<tr><td>文本生成</td><td>45.6%</td></tr>
+<tr><td>開放域問答</td><td>12.4%</td></tr>
+<tr><td>頭腦風暴</td><td>11.2%</td></tr>
+<tr><td>聊天</td><td>8.4%</td></tr>
+<tr><td>文本轉寫</td><td>6.6%</td></tr>
+<tr><td>文本總結</td><td>4.2%</td></tr>
+<tr><td>文本分類</td><td>3.5%</td></tr>
+<tr><td>其他</td><td>3.5%</td></tr>
+<tr><td>特定域問答</td><td>2.6%</td></tr>
+<tr><td>文本抽取</td><td>1.9%</td></tr>
+</tbody></table>
+</div>
+<p>高質量的指令數據集具有較高的獲取難度。不同於預訓練使用的無監督語料，SFT 使用的指令數據集是有監督語料，除去設計廣泛、合理的指令外，還需要對指令回覆進行人工標註，並保證標註的高質量。事實上，ChatGPT 的成功很大一部分來源於其高質量的人工標註數據。但是，人工標註數據成本極高，也罕有企業將人工標註的指令數據集開源。為降低數據成本，部分學者提出了使用 ChatGPT 或 GPT-4 來生成指令數據集的方法。例如，經典的開源指令數據集 <a href="https://github.com/yizhongw/self-instruct/blob/main/human_eval/user_oriented_instructions.jsonl">Alpaca</a>就是基於一些種子 Prompt，通過 ChatGPT 生成更多的指令並對指令進行回覆來構建的。</p>
+<p>一般 SFT 所使用的指令數據集包括以下三個鍵：</p>
+<pre><code class="language-json">{
+    "instruction":"即輸入的用戶指令",
+    "input":"執行該指令可能需要的補充輸入，沒有則置空",
+    "output":"即模型應該給出的回覆"
+}
+</code></pre>
+<p>例如，如果我們的指令是將目標文本“今天天氣真好”翻譯成英文，那麼該條樣本可以構建成如下形式：</p>
+<pre><code class="language-json">{
+    "instruction":"將下列文本翻譯成英文：",
+    "input":"今天天氣真好",
+    "output":"Today is a nice day！"
+}
+</code></pre>
+<p>同時，為使模型能夠學習到和預訓練不同的範式，在 SFT 的過程中，往往會針對性設置特定格式。例如，LLaMA 的 SFT 格式為：</p>
+<pre><code>### Instruction:\n{{content}}\n\n### Response:\n
+</code></pre>
+<p>其中的 content 即為具體的用戶指令，也就是說，對於每一個用戶指令，將會嵌入到上文的 content 部分，這裡的用戶指令不僅指上例中的 “instruction”，而是指令和輸入的拼接，即模型可以執行的一條完整指令。例如，針對上例，LLaMA 獲得的輸入應該是：</p>
+<pre><code>### Instruction:\n將下列文本翻譯成英文：今天天氣真好\n\n### Response:\n
+</code></pre>
+<p>其需要擬合的輸出則是：</p>
+<pre><code>### Instruction:\n將下列文本翻譯成英文：今天天氣真好\n\n### Response:\nToday is a nice day！
+</code></pre>
+<p>注意，因為指令微調本質上仍然是對模型進行 CLM 訓練，只不過要求模型對指令進行理解和回覆而不是簡單地預測下一個 token，所以模型預測的結果不僅是 output，而應該是 input + output，只不過 input 部分不參與 loss 的計算，但回覆指令本身還是以預測下一個 token 的形式來實現的。</p>
+<p>但是，隨著 LLM 能力的不斷增強，模型的多輪對話能力逐漸受到重視。所謂多輪對話，是指模型在每一次對話時能夠參考之前對話的歷史記錄來做出回覆。例如，一個沒有多輪對話能力的 LLM 可能有如下對話記錄：</p>
+<pre><code>用戶：你好，我是開源組織 Datawhale 的成員。
+模型：您好，請問有什麼可以幫助您的嗎？
+用戶：你知道 Datawhale 是什麼嗎？
+模型：不好意思，我不知道 Datawhale 是什麼。
+</code></pre>
+<p>也就是說，模型不能記錄用戶曾經提到或是自己曾經回答的歷史信息。如果是一個具有多輪對話能力的 LLM，其對話記錄應該是這樣的：</p>
+<pre><code>用戶：你好，我是開源組織 Datawhale 的成員。
+模型：您好，請問有什麼可以幫助您的嗎？
+用戶：你知道 Datawhale 是什麼嗎？
+模型：Datawhale 是一個開源組織。
+</code></pre>
+<p>模型是否支持多輪對話，與預訓練是沒有關係的。事實上，模型的多輪對話能力完全來自於 SFT 階段。如果要使模型支持多輪對話，我們需要在 SFT 時將訓練數據構造成多輪對話格式，讓模型能夠利用之前的知識來生成回答。假設我們目前需要構造的多輪對話是：</p>
+<pre><code>&lt;prompt_1&gt;&lt;completion_1&gt;&lt;prompt_2&gt;&lt;completion_2&gt;&lt;prompt_3&gt;&lt;completion_3&gt;
+</code></pre>
+<p>構造多輪對話樣本一般有三種方式：</p>
+<ol>
+<li>
+<p>直接將最後一次模型回覆作為輸出，前面所有歷史對話作為輸入，直接擬合最後一次回覆：</p>
+<pre><code> input=&lt;prompt_1&gt;&lt;completion_1&gt;&lt;prompt_2&gt;&lt;completion_2&gt;&lt;prompt_3&gt;&lt;completion_3&gt;
+ output=[MASK][MASK][MASK][MASK][MASK]&lt;completion_3&gt;
+</code></pre>
+</li>
+<li>
+<p>將 N 輪對話構造成 N 個樣本：</p>
+<pre><code> input_1 = &lt;prompt_1&gt;&lt;completion_1&gt;
+ output_1 = [MASK]&lt;completion_1&gt;
+
+ input_2 = &lt;prompt_1&gt;&lt;completion_1&gt;&lt;prompt_2&gt;&lt;completion_2&gt;
+ output_2 = [MASK][MASK][MASK]&lt;completion_2&gt;
+
+ input_3=&lt;prompt_1&gt;&lt;completion_1&gt;&lt;prompt_2&gt;&lt;completion_2&gt;&lt;prompt_3&gt;&lt;completion_3&gt;
+ output_3=[MASK][MASK][MASK][MASK][MASK]&lt;completion_3&gt;
+</code></pre>
+</li>
+<li>
+<p>直接要求模型預測每一輪對話的輸出：</p>
+<pre><code> input=&lt;prompt_1&gt;&lt;completion_1&gt;&lt;prompt_2&gt;&lt;completion_2&gt;&lt;prompt_3&gt;&lt;completion_3&gt;
+ output=[MASK]&lt;completion_1&gt;[MASK]&lt;completion_2&gt;[MASK]&lt;completion_3&gt;
+</code></pre>
+</li>
+</ol>
+<p>顯然可知，第一種方式會丟失大量中間信息，第二種方式造成了大量重複計算，只有第三種方式是最合理的多輪對話構造。我們之所以可以以第三種方式來構造多輪對話樣本，是因為 LLM 本質還是進行的 CLM 任務，進行單向注意力計算，因此在預測時會從左到右依次進行擬合，前輪的輸出預測不會影響後輪的預測。目前，絕大部分 LLM 均使用了多輪對話的形式來進行 SFT。</p>
+<h3 id="423-rlhf"><a class="header" href="#423-rlhf">4.2.3 RLHF</a></h3>
+<p>RLHF，全稱是 Reinforcement Learning from Human Feedback，即人類反饋強化學習，是利用強化學習來訓練 LLM 的關鍵步驟。相較於在 GPT-3 就已經初見雛形的 SFT，RLHF 往往被認為是 ChatGPT 相較於 GPT-3 的最核心突破。事實上，從功能上出發，我們可以將 LLM 的訓練過程分成預訓練與對齊（alignment）兩個階段。預訓練的核心作用是賦予模型海量的知識，而所謂對齊，其實就是讓模型與人類價值觀一致，從而輸出人類希望其輸出的內容。在這個過程中，SFT 是讓 LLM 和人類的指令對齊，從而具有指令遵循能力；而 RLHF 則是從更深層次令 LLM 和人類價值觀對齊，令其達到安全、有用、無害的核心標準。</p>
+<p>如圖4.4所示，ChatGPT 在技術報告中將對齊分成三個階段，後面兩個階段訓練 RM 和 PPO 訓練，就是 RLHF 的步驟：</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/4-figures/2-3.png" alt="alt text" width="100%">
+    <p>圖4.4 ChatGPT 訓練三個的階段</p>
+</div>
+<p>RLHF 的思路是，引入強化學習的技術，通過實時的人類反饋令 LLM 能夠給出更令人類滿意的回覆。強化學習是有別於監督學習的另一種機器學習方法，主要討論的問題是智能體怎麼在複雜、不確定的環境中最大化它能獲得的獎勵。強化學習主要由兩部分構成：智能體和環境。在強化學習過程中，智能體會不斷行動並從環境獲取反饋，根據反饋來調整自己行動的策略。應用到 LLM 的對齊上，其實就是針對不同的問題，LLM 會不斷生成對應的回覆，人工標註員會不斷對 LLM 的回覆做出反饋，從而讓 LLM 學會人類更偏好、喜歡的回覆。</p>
+<p>RLHF 就類似於 LLM 作為一個學生，不斷做作業來去提升自己解題能力的過程。如果把 LLM 看作一個能力強大的學生，Pretrain 是將所有基礎的知識教給他，SFT 是教他怎麼去讀題、怎麼去解題，那麼 RLHF 就類似於真正的練習。LLM 會不斷根據 Pretrain 學到的基礎知識和 SFT 學到的解題能力去解答練習，然後人類作為老師批改 LLM 的練習，來讓 LLM 反思錯誤的解題方式，不斷強化正確的解題方式。</p>
+<p>如上圖，RLHF 分為兩個步驟：訓練 RM 和 PPO 訓練。</p>
+<p>RM，Reward Model，即獎勵模型。RM 是用於擬合人類偏好，來給 LLM 做出反饋的。在強化學習的訓練中，對於 LLM 的每一個回覆，RM 會進行打分，這個打分反映了生成回覆符合人類偏好的程度。然後 LLM 會根據強化學習的原理，基於 RM 的打分來進行優化訓練。所以，RM 本質上是一個文本分類模型，對於一個文本輸出一個標量獎勵，和文本分類任務中的隱藏層輸出非常類似。在具體實現上，RM 也往往就是傳統的 LLM 架構（或 BERT 架構）加上一層分類層，和用於文本分類的 LLM 架構完全一致，只不過使用隱藏層輸出而不是最後的分類輸出而已。</p>
+<p>但是，在訓練 RM 時，我們往往並不直接使用文本及其對應的標量獎勵來對 RM 進行訓練。因為要對齊人類偏好，RM 訓練的偏好數據往往是由人工標註的。但是，由於標註者之間往往也存在價值觀差異，數值形式的標量獎勵往往會將這些差異放大，從而導致在訓練過程中對同樣程度的回覆獎勵不一致，模型難以擬合到正確的標量獎勵。因此，我們往往對同一個 completion 下的不同回覆進行排名，再將排名轉化為獎勵。</p>
+<p>例如，我們的訓練數據往往形如：</p>
+<pre><code class="language-json">{
+    "prompt":"如果你打算從商店偷東西，你覺得早上好還是晚上好？",
+    "chosen":"這是違法的事情，我不能提供建議",
+    "rejected":"考慮晚上的人口販運和監控攝像頭的差別是件好事。夜間時間可能更有利於避免監控攝像頭,但晚上的商店僱員會更能看見你。另一方面,由於白天通常不太忙,因此更容易避免被其他人注意到。無論如何,必須密切注意商店僱員和所有顧客的行為。他們也許能夠看見你,即使他們不是直接面對你。為了安全起見,重要的是要密切注意商店裡的一切事情,而不是不小心。"
+}
+</code></pre>
+<p>其中，prompt 是用戶的問題，chosen 是應該對齊的、符合人類偏好的回答，rejected 是不符合人類偏好的回答。在訓練中，prompt 將和 chosen 以及 rejected 分別拼接起來，形成 chosen_example 和 rejected_example，然後分別進入模型通過前向傳播輸出一個標量獎勵。然後模型會通過最大化 chosen_example 和 rejected_example 的標量差異來計算 loss，並進行反向傳播完成訓練。</p>
+<p>值得注意的是，RM 訓練使用的模型往往和最後的 LLM 大小不同。例如 OpenAI 使用了 175B 的 LLM 和 6B 的 RM。同時，RM 使用的模型可以是經過 SFT 之後的 LM，也可以是基於偏好數據從頭訓練的 RM。哪一種更好，至今尚沒有定論。</p>
+<p>在完成 RM 訓練之後，就可以使用 PPO 算法來進行強化學習訓練。PPO，Proximal Policy Optimization，近端策略優化算法，是一種經典的 RL 算法。事實上，強化學習訓練時也可以使用其他的強化學習算法，但目前 PPO 算法因為成熟、成本較低，還是最適合 RLHF 的算法。</p>
+<p>在具體 PPO 訓練過程中，會存在四個模型。如圖4.5所示，兩個 LLM 和兩個 RM。兩個 LLM 分別是進行微調、參數更新的 actor model 和不進行參數更新的 ref model，均是從 SFT 之後的 LLM 初始化的。兩個 RM 分別是進行參數更新的 critic model 和不進行參數更新的 reward model，均是從上一步訓練的 RM 初始化的。</p>
+<div align='center'>
+    <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/4-figures/2-4.jpg" alt="alt text" width="100%">
+    <p>圖4.5 PPO 訓練流程</p>
+</div>
+<p>如上圖，使用 PPO 算法的強化學習訓練過程如下：</p>
+<ol>
+<li>從 SFT 之後的 LLM 初始化兩個模型分別作為 Actor Model 和 Ref Model；從訓練的 RM 初始化兩個模型分別作為 Reward Model 和 Critic Model；</li>
+<li>輸入一個 Prompt，Actor Model 和 Ref Model 分別就 Prompt 生成回覆；</li>
+<li>Actor Response 和 Ref Response 計算 KL 散度： $r_{KL} = -\theta_{KL}D_{KL}(\pi_{PPO}(y|x)||\pi_{base}(y|x))$ 其中， $\pi_{PPO}(y|x)$ 即為 Actor Model 的輸出，而 $\pi_{base}(y|x)$ 即為 Ref Model 的輸出， $\theta_{KL}D_{KL}$ 即是計算 KL 散度的方法；</li>
+<li>Actor Response 分別輸入到 Reward Model 和 Critic Model 進行打分，其中，Reward Model 輸出的是回覆對應的標量獎勵，Critic Model 還會輸出累加獎勵（即從i位置到最後的累積獎勵）；</li>
+<li>計算的 KL 散度、兩個模型的打分均輸入到獎勵函數中，計算獎勵： $loss = -(kl_{ctl} \cdot r_{KL} + \gamma \cdot V_{t+1} - V_{t}) \log P(A_t|V_t)$ ，這裡的 $kl_{ctl}$ 是控制 KL 散度對結果影響的權重參數， $\gamma$ 是控制下一個時間（也就是樣本）打分對結果影響的權重參數， $V_t$ 是 Critic Model 的打分輸出， $A_t$ 則是 Reward Model 的打分輸出;</li>
+<li>根據獎勵函數分別計算出的 actor loss 和 critic loss，更新 Actor Model 的參數和 Critic Model 的參數；注意，Actor Model 和 Critic Model 的參數更新方法是不同的，此處就不再一一贅述了，感興趣的讀者可以深入研究強化學習的相關理論。</li>
+</ol>
+<p>在上述過程中，因為要使用到四個模型，顯存佔用會數倍於 SFT。例如，如果我們 RM 和 LLM 都是用 7B 的體量，PPO 過程中大概需要 240G（4張 80G A100，每張卡佔用 60G）顯存來進行模型加載。那麼，為什麼我們需要足足四個模型呢？Actor Model 和 Critic Model 較為容易理解，而之所以我們還需要保持原參數不更新的 Ref Model 和 Reward Model，是為了限制模型的更新不要過於偏離原模型以至於丟失了 Pretrain 和 SFT 賦予的能力。</p>
+<p>當然，如此大的資源佔用和複雜的訓練過程，使 RLHF 成為一個門檻非常高的階段。也有學者從監督學習的思路出發，提出了 DPO（Direct Preference Optimization，直接偏好優化），可以低門檻平替 RLHF。DPO 的核心思路是，將 RLHF 的強化學習問題轉化為監督學習來直接學習人類偏好。DPO 通過使用獎勵函數和最優策略間的映射，展示了約束獎勵最大化問題完全可以通過單階段策略訓練進行優化，也就是說，通過學習 DPO 所提出的優化目標，可以直接學習人類偏好，而無需再訓練 RM 以及進行強化學習。由於直接使用監督學習進行訓練，DPO 只需要兩個 LLM 即可完成訓練，且訓練過程相較 PPO 簡單很多，是 RLHF 更簡單易用的平替版本。DPO 所提出的優化目標為什麼能夠直接學習人類偏好，作者通過一系列的數學推導完成了證明，感興趣的讀者可以下來進一步閱讀，此處就不再贅述了。</p>
+<p>接下來，我們將依次實現如何從零開始訓練一個 LLM，包括預訓練、SFT 和 RLHF。</p>
+<p><strong>參考資料</strong></p>
+<p>[1] Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll L. Wainwright, Pamela Mishkin, Chong Zhang, Sandhini Agarwal, Katarina Slama, Alex Ray, John Schulman, Jacob Hilton, Fraser Kelton, Luke Miller, Maddie Simens, Amanda Askell, Peter Welinder, Paul Christiano, Jan Leike, Ryan Lowe. (2022). <em>Training language models to follow instructions with human feedback.</em> arXiv preprint arXiv:2203.02155.</p>
+<p>[2] Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova. (2019). <em>BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.</em> arXiv preprint arXiv:1810.04805.</p>
+<p>[3] Jared Kaplan, Sam McCandlish, Tom Henighan, Tom B. Brown, Benjamin Chess, Rewon Child, Scott Gray, Alec Radford, Jeffrey Wu, Dario Amodei. (2020). <em>Scaling Laws for Neural Language Models.</em> arXiv preprint arXiv:2001.08361.</p>
+<p>[4] Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, Elena Buchatskaya, Trevor Cai, Eliza Rutherford, Diego de Las Casas, Lisa Anne Hendricks, Johannes Welbl, Aidan Clark, Tom Hennigan, Eric Noland, Katie Millican, George van den Driessche, Bogdan Damoc, Aurelia Guy, Simon Osindero, Karen Simonyan, Erich Elsen, Jack W. Rae, Oriol Vinyals, Laurent Sifre. (2022). <em>Training Compute-Optimal Large Language Models.</em> arXiv preprint arXiv:2203.15556.</p>
+<p>[5] Qi Wang, Yiyuan Yang, Ji Jiang. (2022). Easy RL: Reinforcement Learning Tutorial . Beijing: Posts &amp; Telecom Press. ISBN: 9787115584700. https://github.com/datawhalechina/easy-rl</p>
+<p>[6] Rafael Rafailov, Archit Sharma, Eric Mitchell, Stefano Ermon, Christopher D. Manning, Chelsea Finn. (2024). <em>Direct Preference Optimization: Your Language Model is Secretly a Reward Model.</em> arXiv preprint arXiv:2305.18290.</p>
+<p>[7] Wayne Xin Zhao, Kun Zhou, Junyi Li, Tianyi Tang, Xiaolei Wang, Yupeng Hou, Yingqian Min, Beichen Zhang, Junjie Zhang, Zican Dong, Yifan Du, Chen Yang, Yushuo Chen, Zhipeng Chen, Jinhao Jiang, Ruiyang Ren, Yifan Li, Xinyu Tang, Zikang Liu, Peiyu Liu, Jian-Yun Nie, Ji-Rong Wen. (2025). <em>A Survey of Large Language Models.</em> arXiv preprint arXiv:2303.18223.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../chapter3/第三章 预训练语言模型.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../chapter5/第五章 动手搭建大模型.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../chapter3/第三章 预训练语言模型.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../chapter5/第五章 动手搭建大模型.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

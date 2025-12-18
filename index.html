@@ -1,0 +1,333 @@
+<!DOCTYPE HTML>
+<html lang="zh-CN" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Happy-LLM - Happy-LLM</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Happy-LLM</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/datawhalechina/happy-llm" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <div align='center'>
+    <img src="./images/head.jpg" alt="alt text" width="100%">
+    <h1 id="happy-llm"><a class="header" href="#happy-llm">Happy-LLM</a></h1>
+</div>
+<div align="center">
+  <img src="https://img.shields.io/github/stars/datawhalechina/happy-llm?style=flat&logo=github" alt="GitHub stars"/>
+  <img src="https://img.shields.io/github/forks/datawhalechina/happy-llm?style=flat&logo=github" alt="GitHub forks"/>
+  <img src="https://img.shields.io/badge/language-Chinese-brightgreen?style=flat" alt="Language"/>
+  <a href="https://github.com/datawhalechina/happy-llm"><img src="https://img.shields.io/badge/GitHub-Project-blue?style=flat&logo=github" alt="GitHub Project"></a>
+  <a href="https://swanlab.cn/@kmno4/Happy-LLM/overview"><img src="https://raw.githubusercontent.com/SwanHubX/assets/main/badge1.svg" alt="SwanLab"></a>
+</div>
+<div align="center">
+  <a href="https://trendshift.io/repositories/14175" target="_blank"><img src="https://trendshift.io/api/badge/repositories/14175" alt="datawhalechina%2Fhappy-llm | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+</div>
+<div align="center">
+  <h3 id="-從零開始的大語言模型原理與實踐教程"><a class="header" href="#-從零開始的大語言模型原理與實踐教程">📚 從零開始的大語言模型原理與實踐教程</a></h3>
+  <p><em>深入理解 LLM 核心原理，動手實現你的第一個大模型</em></p>
+</div>
+<hr />
+<h2 id="-項目介紹"><a class="header" href="#-項目介紹">🎯 項目介紹</a></h2>
+<blockquote>
+<p>  <em>很多小夥伴在看完 Datawhale開源項目： <a href="https://github.com/datawhalechina/self-llm">self-llm 開源大模型食用指南</a> 後，感覺意猶未盡，想要深入瞭解大語言模型的原理和訓練過程。於是我們（Datawhale）決定推出《Happy-LLM》項目，旨在幫助大家深入理解大語言模型的原理和訓練過程。</em></p>
+</blockquote>
+<p>  本項目是一個<strong>系統性的 LLM 學習教程</strong>，將從 NLP 的基本研究方法出發，根據 LLM 的思路及原理逐層深入，依次為讀者剖析 LLM 的架構基礎和訓練過程。同時，我們會結合目前 LLM 領域最主流的代碼框架，演練如何親手搭建、訓練一個 LLM，期以實現授之以魚，更授之以漁。希望大家能從這本書開始走入 LLM 的浩瀚世界，探索 LLM 的無盡可能。</p>
+<h3 id="-你將收穫什麼"><a class="header" href="#-你將收穫什麼">✨ 你將收穫什麼？</a></h3>
+<ul>
+<li>📚 <strong>Datawhale 開源免費</strong> 完全免費的學習本項目所有內容</li>
+<li>🔍 <strong>深入理解</strong> Transformer 架構和注意力機制</li>
+<li>📚 <strong>掌握</strong> 預訓練語言模型的基本原理</li>
+<li>🧠 <strong>瞭解</strong> 現有大模型的基本結構</li>
+<li>🏗️ <strong>動手實現</strong> 一個完整的 LLaMA2 模型</li>
+<li>⚙️ <strong>掌握訓練</strong> 從預訓練到微調的全流程</li>
+<li>🚀 <strong>實戰應用</strong> RAG、Agent 等前沿技術</li>
+</ul>
+<h2 id="-內容導航"><a class="header" href="#-內容導航">📖 內容導航</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>章節</th><th>關鍵內容</th><th>狀態</th></tr></thead><tbody>
+<tr><td><a href="./%E5%89%8D%E8%A8%80.html">前言</a></td><td>本項目的緣起、背景及讀者建議</td><td>✅</td></tr>
+<tr><td><a href="./chapter1/%E7%AC%AC%E4%B8%80%E7%AB%A0%20NLP%E5%9F%BA%E7%A4%8E%E6%A6%82%E5%BF%B5.html">第一章 NLP 基礎概念</a></td><td>什麼是 NLP、發展歷程、任務分類、文本表示演進</td><td>✅</td></tr>
+<tr><td><a href="./chapter2/%E7%AC%AC%E4%BA%8C%E7%AB%A0%20Transformer%E6%9E%B6%E6%A7%8B.html">第二章 Transformer 架構</a></td><td>注意力機制、Encoder-Decoder、手把手搭建 Transformer</td><td>✅</td></tr>
+<tr><td><a href="./chapter3/%E7%AC%AC%E4%B8%89%E7%AB%A0%20%E9%A0%90%E8%A8%93%E7%B7%B4%E8%AA%9E%E8%A8%80%E6%A8%A1%E5%9E%8B.html">第三章 預訓練語言模型</a></td><td>Encoder-only、Encoder-Decoder、Decoder-Only 模型對比</td><td>✅</td></tr>
+<tr><td><a href="./chapter4/%E7%AC%AC%E5%9B%9B%E7%AB%A0%20%E5%A4%A7%E8%AA%9E%E8%A8%80%E6%A8%A1%E5%9E%8B.html">第四章 大語言模型</a></td><td>LLM 定義、訓練策略、湧現能力分析</td><td>✅</td></tr>
+<tr><td><a href="./chapter5/%E7%AC%AC%E4%BA%94%E7%AB%A0%20%E5%8B%95%E6%89%8B%E6%90%AD%E5%BB%BA%E5%A4%A7%E6%A8%A1%E5%9E%8B.html">第五章 動手搭建大模型</a></td><td>實現 LLaMA2、訓練 Tokenizer、預訓練小型 LLM</td><td>✅</td></tr>
+<tr><td><a href="./chapter6/%E7%AC%AC%E5%85%AD%E7%AB%A0%20%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%A8%93%E7%B7%B4%E6%B5%81%E7%A8%8B%E5%AF%A6%E8%B8%90.html">第六章 大模型訓練實踐</a></td><td>預訓練、有監督微調、LoRA/QLoRA 高效微調</td><td>🚧</td></tr>
+<tr><td><a href="./chapter7/%E7%AC%AC%E4%B8%83%E7%AB%A0%20%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%87%89%E7%94%A8.html">第七章 大模型應用</a></td><td>模型評測、RAG 檢索增強、Agent 智能體</td><td>✅</td></tr>
+</tbody></table>
+</div>
+<h3 id="模型下載"><a class="header" href="#模型下載">模型下載</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>模型名稱</th><th>下載地址</th></tr></thead><tbody>
+<tr><td>Happy-LLM-Chapter5-Base-215M</td><td><a href="https://www.modelscope.cn/models/kmno4zx/happy-llm-215M-base">🤖 ModelScope</a></td></tr>
+<tr><td>Happy-LLM-Chapter5-SFT-215M</td><td><a href="https://www.modelscope.cn/models/kmno4zx/happy-llm-215M-sft">🤖 ModelScope</a></td></tr>
+</tbody></table>
+</div>
+<blockquote>
+<p><em>ModelScope 創空間體驗地址：<a href="https://www.modelscope.cn/studios/kmno4zx/happy_llm_215M_sft">🤖 創空間</a></em></p>
+</blockquote>
+<h3 id="pdf-版本下載"><a class="header" href="#pdf-版本下載">PDF 版本下載</a></h3>
+<p>  <em><strong>本 Happy-LLM PDF 教程完全開源免費。為防止各類營銷號加水印後販賣給大模型初學者，我們特地在 PDF 文件中預先添加了不影響閱讀的 Datawhale 開源標誌水印，敬請諒解～</strong></em></p>
+<blockquote>
+<p><em>Happy-LLM PDF : https://github.com/datawhalechina/happy-llm/releases/tag/PDF</em><br />
+<em>Happy-LLM PDF 國內下載地址 : https://www.datawhale.cn/learn/summary/179</em></p>
+</blockquote>
+<h2 id="-如何學習"><a class="header" href="#-如何學習">💡 如何學習</a></h2>
+<p>  本項目適合大學生、研究人員、LLM 愛好者。在學習本項目之前，建議具備一定的編程經驗，尤其是要對 Python 編程語言有一定的瞭解。最好具備深度學習的相關知識，並瞭解 NLP 領域的相關概念和術語，以便更輕鬆地學習本項目。</p>
+<p>  本項目分為兩部分——基礎知識與實戰應用。第1章～第4章是基礎知識部分，從淺入深介紹 LLM 的基本原理。其中，第1章簡單介紹 NLP 的基本任務和發展，為非 NLP 領域研究者提供參考；第2章介紹 LLM 的基本架構——Transformer，包括原理介紹及代碼實現，作為 LLM 最重要的理論基礎；第3章整體介紹經典的 PLM，包括 Encoder-Only、Encoder-Decoder 和 Decoder-Only 三種架構，也同時介紹了當前一些主流 LLM 的架構和思想；第4章則正式進入 LLM 部分，詳細介紹 LLM 的特點、能力和整體訓練過程。第5章～第7章是實戰應用部分，將逐步帶領大家深入 LLM 的底層細節。其中，第5章將帶領大家者基於 PyTorch 層親手搭建一個 LLM，並實現預訓練、有監督微調的全流程；第6章將引入目前業界主流的 LLM 訓練框架 Transformers，帶領學習者基於該框架快速、高效地實現 LLM 訓練過程；第7章則將介紹 基於 LLM 的各種應用，補全學習者對 LLM 體系的認知，包括 LLM 的評測、檢索增強生產（Retrieval-Augmented Generation，RAG）、智能體（Agent）的思想和簡單實現。你可以根據個人興趣和需求，選擇性地閱讀相關章節。</p>
+<p>  在閱讀本書的過程中，建議你將理論和實際相結合。LLM 是一個快速發展、注重實踐的領域，我們建議你多投入實戰，復現本書提供的各種代碼，同時積極參加 LLM 相關的項目與比賽，真正投入到 LLM 開發的浪潮中。我們鼓勵你關注 Datawhale 及其他 LLM 相關開源社區，當遇到問題時，你可以隨時在本項目的 issue 區提問。</p>
+<p>  最後，歡迎每一位讀者在學習完本項目後加入到 LLM 開發者的行列。作為國內 AI 開源社區，我們希望充分聚集共創者，一起豐富這個開源 LLM 的世界，打造更多、更全面特色 LLM 的教程。星火點點，匯聚成海。我們希望成為 LLM 與普羅大眾的階梯，以自由、平等的開源精神，擁抱更恢弘而遼闊的 LLM 世界。</p>
+<h2 id="-如何貢獻"><a class="header" href="#-如何貢獻">🤝 如何貢獻</a></h2>
+<p>我們歡迎任何形式的貢獻！</p>
+<ul>
+<li>🐛 <strong>報告 Bug</strong> - 發現問題請提交 Issue</li>
+<li>💡 <strong>功能建議</strong> - 有好想法就告訴我們</li>
+<li>📝 <strong>內容完善</strong> - 幫助改進教程內容</li>
+<li>🔧 <strong>代碼優化</strong> - 提交 Pull Request</li>
+</ul>
+<h2 id="-致謝"><a class="header" href="#-致謝">🙏 致謝</a></h2>
+<h3 id="核心貢獻者"><a class="header" href="#核心貢獻者">核心貢獻者</a></h3>
+<ul>
+<li><a href="https://github.com/KMnO4-zx">宋志學-項目負責人</a> (Datawhale成員-中國礦業大學(北京))</li>
+<li><a href="https://github.com/logan-zou">鄒雨衡-項目負責人</a> (Datawhale成員-對外經濟貿易大學)</li>
+<li><a href="https://xinzhongzhu.github.io/">朱信忠-指導專家</a>（Datawhale首席科學家-浙江師範大學杭州人工智能研究院教授）</li>
+</ul>
+<h3 id="特別感謝"><a class="header" href="#特別感謝">特別感謝</a></h3>
+<ul>
+<li>感謝 <a href="https://github.com/Sm1les">@Sm1les</a> 對本項目的幫助與支持</li>
+<li>感謝所有為本項目做出貢獻的開發者們 ❤️</li>
+</ul>
+<div align=center style="margin-top: 30px;">
+  <a href="https://github.com/datawhalechina/happy-llm/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=datawhalechina/happy-llm" />
+  </a>
+</div>
+<h2 id="star-history"><a class="header" href="#star-history">Star History</a></h2>
+<div align='center'>
+    <img src="./images/star-history-20251017.png" alt="Datawhale" width="90%">
+</div>
+<div align="center">
+  <p>⭐ 如果這個項目對你有幫助，請給我們一個 Star！</p>
+</div>
+<h2 id="關於-datawhale"><a class="header" href="#關於-datawhale">關於 Datawhale</a></h2>
+<div align='center'>
+    <img src="./images/datawhale.png" alt="Datawhale" width="30%">
+    <p>掃描二維碼關注 Datawhale 公眾號，獲取更多優質開源內容</p>
+</div>
+<hr />
+<h2 id="-開源協議"><a class="header" href="#-開源協議">📜 開源協議</a></h2>
+<p>本作品採用<a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">知識共享署名-非商業性使用-相同方式共享 4.0 國際許可協議</a>進行許可。</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+                            <a rel="next prefetch" href="前言.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+                    <a rel="next prefetch" href="前言.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
